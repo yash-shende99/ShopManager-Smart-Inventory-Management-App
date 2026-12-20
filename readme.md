@@ -1,982 +1,218 @@
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     SHOPMANAGER · Retail Operations System
-     POS · Inventory · Credit Ledger · Analytics
-     ═══════════════════════════════════════════════════════════════════════════ -->
+# ShopManager — Smart Inventory & Billing Management System
 
-<div align="center">
+ShopManager is a full-stack MERN application built for small and medium retail businesses to manage inventory, generate itemized customer bills, track partial payments and outstanding balances, scan product QR codes, send payment reminders, and store supplier receipts.
 
-# 🛒 ShopManager
+This repository preserves the original ShopManager application (baseline `25d2d13`) and layers targeted reliability, security, transactional integrity, and automated testing improvements completed during the **Frigga Cloud Software Developer Intern Practical Assessment**.
 
-### Smart Inventory · Retail POS · Customer Credit Ledger
+## Links
 
-**For the shopkeepers who still write in notebooks.**
-
-<br>
-
-[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6.2.5-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-18_|_20-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-5.1.0-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-
-[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_8.13-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3.4.13-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Vercel](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
-
-<br>
-
-[![Launch Live Store](https://img.shields.io/badge/▶_LAUNCH_LIVE_STORE-00C853?style=for-the-badge)](https://smart-inventory-management-system-frontend.vercel.app/)
-&nbsp;
-[![Architecture](https://img.shields.io/badge/📖_Read_Docs-1E88E5?style=for-the-badge)](#-system-architecture)
-&nbsp;
-[![API](https://img.shields.io/badge/🔌_API_Reference-8E24AA?style=for-the-badge)](#-api-reference)
-
-</div>
+- **GitHub Repository:** [yash-shende99/ShopManager-Smart-Inventory-Management-App](https://github.com/yash-shende99/ShopManager-Smart-Inventory-Management-App)
+- **Existing Live Demo (Pre-Assessment `main` Branch):** [smart-inventory-management-system-frontend.vercel.app](https://smart-inventory-management-system-frontend.vercel.app/)
+  > **Deployment Note:** The hosted Vercel demo currently reflects the pre-assessment `main` branch (`25d2d13`) and has **not** yet been redeployed with the assessment changes on the assessment branch.
+- **Code0 Development Log:** [docs/CODE0_DEVELOPMENT_LOG.md](docs/CODE0_DEVELOPMENT_LOG.md)
 
 ---
 
-```
-┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐
-│ INVENT  │ →  │  SCAN   │ →  │  BILL   │ →  │ LEDGER  │
-└─────────┘    └─────────┘    └─────────┘    └─────────┘
-     ↓              ↓              ↓              ↓     
-┌──────────────────────────────────────────────────────┐
-│   8 MongoDB Charts   ·   WhatsApp   ·   Vector PDF   │
-└──────────────────────────────────────────────────────┘
-```
+## Table of Contents
+
+1. [Problem Statement](#problem-statement)
+2. [Proposed Solution](#proposed-solution)
+3. [Application Screenshots](#application-screenshots)
+4. [Core Features](#core-features)
+5. [Technology Stack](#technology-stack)
+6. [System Architecture](#system-architecture)
+7. [Directory Structure](#directory-structure)
+8. [Database Schema & Entity Relationships](#database-schema--entity-relationships)
+9. [REST API Endpoints](#rest-api-endpoints)
+10. [Authentication & Authorization Design](#authentication--authorization-design)
+11. [Billing, Inventory & Payment Workflow](#billing-inventory--payment-workflow)
+12. [Prerequisites](#prerequisites)
+13. [Installation & Environment Configuration](#installation--environment-configuration)
+14. [Running Locally](#running-locally)
+15. [Automated Testing & Verification Results](#automated-testing--verification-results)
+16. [Deployment](#deployment)
+17. [Known Limitations & Future Roadmap](#known-limitations--future-roadmap)
+18. [AI Development Experience with Code0](#ai-development-experience-with-code0)
 
 ---
 
-## 📖 Table of Contents
+## Problem Statement
 
-<table>
-<tr>
-<td valign="top" width="33%">
+Independent shopkeepers and small retailers frequently rely on paper registers or disconnected spreadsheets to track stock, bill customers, and follow up on credit balances ("khata" / partial payments). Common operational failures include:
 
-### 🏪 **Product**
-- [Overview](#-overview)
-- [Features](#-key-features)
-- [Screenshots](#-screenshots--visual-tour)
-
-### 🧱 **Engineering**
-- [Tech Stack](#-technology-stack)
-- [Architecture](#-system-architecture)
-- [Repo Layout](#-repository-structure)
-
-</td>
-<td valign="top" width="33%">
-
-### 🚀 **Deploy**
-- [Prerequisites](#-prerequisites)
-- [Installation](#-installation--setup)
-- [Environment](#-environment-variables)
-- [Running](#-running-the-application)
-
-### 🎯 **Usage**
-- [Walkthrough](#-user-walkthrough)
-- [API Reference](#-api-reference)
-- [Data Models](#-database--data-models)
-
-</td>
-<td valign="top" width="33%">
-
-### 🛡️ **Operations**
-- [Testing](#-testing--code-quality)
-- [Deployment](#-deployment-configuration)
-- [Security](#-security--privacy-considerations)
-
-### 📚 **Reference**
-- [Troubleshooting](#-troubleshooting--faq)
-- [Roadmap](#-roadmap)
-- [Contributing](#-contributing)
-
-</td>
-</tr>
-</table>
+- Overselling products when multiple bills are generated concurrently or when stock is not decremented atomically with bill creation.
+- Inconsistent pricing, floating-point rounding drift, or accidental over-collection when recording partial customer payments.
+- Lack of per-tenant data isolation, weak authentication handling, and manual tracking of overdue balances and supplier receipts.
 
 ---
 
-## 🎯 Overview
+## Proposed Solution
 
-### The Problem
+ShopManager unifies inventory control, point-of-sale billing, customer ledger tracking, and supplier receipt management in one web application:
 
-```
-┌──────────────────────────┐    ┌──────────────────────────┐
-│  PAPER KHATA             │    │  SLOW CHECKOUT           │
-│  Lost · damaged · fought │    │  Manual price lookup     │
-└──────────────────────────┘    └──────────────────────────┘
-┌──────────────────────────┐    ┌──────────────────────────┐
-│  SILENT STOCKOUTS        │    │  LOST INVOICES           │
-│  Expiry unnoticed        │    │  No payable tracking     │
-└──────────────────────────┘    └──────────────────────────┘
-┌──────────────────────────────────────────────────────────┐
-│  ENTERPRISE POS = ₹5,000+ / year  ·  Proprietary HW      │
-└──────────────────────────────────────────────────────────┘
-```
-
-### The Solution
-
-<table>
-<tr>
-<td width="50%" align="center" valign="top">
-
-#### 😩 **BEFORE**
-
-<sub>Paper · Manual · Fragmented · Expensive</sub>
-
-```
-  📓  Notebook khata
-  🔍  Memorized prices
-  📦  Unknown stock status
-  🧾  Scattered invoices
-  💸  ₹5,000+ subscriptions
-  🖥️  Desktop-bound
-```
-
-</td>
-<td width="50%" align="center" valign="top">
-
-#### 🚀 **AFTER**
-
-<sub>Digital · QR · Unified · Free</sub>
-
-```
-  💾  Digital credit ledger
-  📷  Camera QR scan
-  🚦  Auto stock badges
-  ☁️  Cloud receipt archive
-  🎉  ₹0 · browser only
-  📱  Any device
-```
-
-</td>
-</tr>
-</table>
-
-> **ShopManager** collapses the POS terminal, QR inventory system, customer khata ledger, supplier tracking, and analytics dashboard into **one mobile-friendly SPA**. Your phone becomes a complete retail management station.
-
-### Target Audience
-
-| 👤 | Who | Why |
-|:--:|:---|:---|
-| 🏪 | **Kirana & General Stores** | Replace paper khata with digital ledger |
-| 🔧 | **Hardware & Apparel Shops** | Fast camera-based checkout at peak hours |
-| 📱 | **Small Electronics Retailers** | Track serial inventory + supplier payables |
-| 🧑‍💻 | **Technical Reviewers** | Full-stack MERN + transactional DB + hardware APIs |
+- **Owner-scoped multi-tenant API:** Every inventory item, customer, bill, and supplier record is isolated to the authenticated shop owner's email derived from a verified JWT.
+- **Transactional checkout:** Bill creation and inventory decrements execute inside a single MongoDB multi-document transaction using server-stored catalog prices and integer-paise arithmetic.
+- **Atomic conditional payment updates:** Follow-up customer payments validate the remaining balance, update `deposit`, and append to `history` in a single conditional MongoDB update pipeline.
+- **Retail productivity tools:** QR code generation/scanning, PDF bill printing, customer email reminders, stock analytics, and Cloudinary-backed supplier receipt uploads.
 
 ---
 
-## ⚙️ Key Features
+## Application Screenshots
 
-<div align="center">
+The screenshots below are included from `Frontend/public/` and illustrate the core ShopManager workflows:
 
-### `━━━━━━━━━━━━━━━` 01 · POS Terminal  `━━━━━━━━━━━━━━━`
+| Sales Dashboard | Add Product (Inventory Manager) |
+| :---: | :---: |
+| ![Sales Dashboard](Frontend/public/sales.png) | ![Add Product](Frontend/public/addproduct.png) |
 
-</div>
+| Product Catalog & Stock List | Bill Generator |
+| :---: | :---: |
+| ![Product List](Frontend/public/productlist.png) | ![Bill Generator](Frontend/public/billgen.png) |
 
-<table>
-<tr>
-<td width="45%" valign="top" align="center">
-
-#### 🎥 **Scan**
-```
-╭─────────────────────────╮
-│       ▓ ▓ ░ ▓ ▓         │
-│       ░ ▓ ▓ ░ ▓         │
-│       ▓ ░ ▓ ▓ ░         │
-╰─────────────────────────╯
-  Hold QR code to camera   
-   (live · qr-scanner)     
-```
-
-</td>
-<td width="55%" valign="top">
-
-#### 🧾 **Cart**
-
-```
-  Dettol 250ml        × 2    ₹ 190.00
-  Maggi 12-pack       × 1    ₹ 144.00
-  Colgate Strong      × 3    ₹ 153.00
-  ────────────────────────────────────
-  Subtotal                   ₹ 487.00
-  Discount (5%)             −₹  24.35
-  ────────────────────────────────────
-  TOTAL                      ₹ 462.65
-```
-
-</td>
-</tr>
-</table>
-
-| 🎯 Capability | ⚙️ Powered By |
-|:---|:---|
-| 🎥 Live QR / barcode scanning | `qr-scanner` (device camera) |
-| 🧮 Dynamic cart math | Subtotal · % discount · net qty |
-| 📦 Atomic stock decrement | Same MongoDB workflow as checkout |
-| 💰 Split payment / credit deposit | Unpaid → customer ledger |
-| 🖨️ Instant receipts | `react-to-print` · thermal / A4 |
-| 📄 Vector PDF export | `jspdf` |
-| 📱 WhatsApp invoice delivery | `wa.me` Click-to-Chat |
+| Printable Bill View |
+| :---: |
+| ![Show Bill](Frontend/public/showbill.png) |
 
 ---
 
-<div align="center">
+## Core Features
 
-### `━━━━━━━━━━━━━━━` 02 · Inventory & Stock  `━━━━━━━━━━━━━━━`
+### Original ShopManager Application (Baseline `25d2d13`)
+- Shop owner registration, login, and profile management.
+- Inventory CRUD with low-stock reorder levels, expiration dates, QR code generation, and search.
+- Point-of-sale bill generator with QR scanning, customer selection, partial deposits, and printable/PDF receipts.
+- Customer ledger and payment history tracking with automated Gmail payment reminders.
+- Supplier payment tracking with receipt image uploads via Cloudinary.
+- Sales dashboard and stock analysis views.
 
-</div>
-
-<table>
-<tr>
-<td width="25%" align="center">
-
-#### ✅ IN STOCK
-```
-  Parle-G
-  ────────
-  ₹10 · Qty 240
-```
-
-</td>
-<td width="25%" align="center">
-
-#### ⚠️ LOW STOCK
-```
-  Amul Butter
-  ────────
-  ₹58 · Qty 8 ⚠
-```
-
-</td>
-<td width="25%" align="center">
-
-#### 🔴 OUT
-```
-  Tata Salt
-  ────────
-  ₹34 · Qty 0
-```
-
-</td>
-<td width="25%" align="center">
-
-#### ⏰ EXPIRING
-```
-  Cadbury Dairy Milk
-  ────────
-  exp 22 days 🟡
-```
-
-</td>
-</tr>
-</table>
-
-| ✨ Feature | 📝 Detail |
-|:---|:---|
-| 📋 **Product catalog** | Name · category · cost · selling · qty · reorder level · supplier · discount · expiry |
-| 🔳 **QR generation** | Auto-generated via `api.qrserver.com` — printable for shelf / packaging |
-| 🚦 **Health badges** | ✅ In Stock · ⚠️ Low (≤ reorder) · 🔴 Out |
-| ⏳ **Expiry tracking** | 🟢 Fresh · 🟡 Expiring ≤ 30d · 🔴 Expired |
-| ⚡ **Inline edits** | Update qty · cost · selling without re-creating |
+### Assessment Improvements (Frigga Cloud Practical Assessment)
+- **Strict Authentication & Authorization:** Replaced `200`/`403` auth errors with proper `401` responses, restricted JWT verification to `HS256`, supported `Bearer` and legacy raw tokens, enforced non-empty owner claims, and ensured authentication runs before Multer receipt uploads.
+- **Transactional Checkout & Integer-Paise Pricing:** Rewrote `POST /api/bill/create` to run inside a single MongoDB transaction, ignore client-supplied prices/discounts/totals, compute line totals in integer paise (basis-point discounts), and fail closed (`503`) if transactions are unsupported.
+- **Concurrency-Safe Payment Updates:** Rewrote `PUT /api/bill/update/:billId` to perform an owner-scoped conditional `findOneAndUpdate` pipeline so concurrent payments cannot exceed `grandTotal` and foreign bills return `404`.
+- **Input Validation & Error Redaction:** Added Joi validation, literal regex escaping on inventory search, ownership override protection, sanitized `500` responses, and centralized Express error handling.
+- **Operational Readiness & Testing:** Separated Express `app.js` from `server.js`, added `GET /health` readiness check, fail-fast startup env checks, `.env.example` templates, hardened Dockerfiles/Compose, fixed frontend ESLint/hook/payment-state bugs, and added 18 automated backend tests (15 unit + 3 MongoDB replica-set integration tests).
 
 ---
 
-<div align="center">
+## Technology Stack
 
-### `━━━━━━━━━━━━━━━` 03 · Digital Khata  `━━━━━━━━━━━━━━━`
-
-</div>
-
-> *Replaces the notebook — permanently.*
-
-<table>
-<tr>
-<td width="55%" valign="top">
-
-```
-╭─── LEDGER · Ramesh Kirana ─────────────────╮
-│                                            │
-│   Lifetime purchases        ₹ 47,850.00    │
-│   Total paid                ₹ 42,500.00    │
-│   ──────────────────────────────────────   │
-│   OUTSTANDING               ₹  5,350.00    │
-│   Status: 18 days overdue                  │
-│                                            │
-│   Repayments:                              │
-│     12-Oct  ₹ 2,000  · Cash                │
-│     05-Oct  ₹ 1,500  · UPI                 │
-│     28-Sep  ₹ 3,500  · Cash                │
-│                                            │
-╰────────────────────────────────────────────╯
-```
-
-</td>
-<td width="45%" valign="top">
-
-#### Actions
-
-```
-╭──────────────────────────────╮
-│  Send Email Reminder         │
-├──────────────────────────────┤
-│  WhatsApp Nudge              │
-├──────────────────────────────┤
-│  Log Repayment               │
-├──────────────────────────────┤
-│  View Bill History           │
-╰──────────────────────────────╯
-```
-
-</td>
-</tr>
-</table>
-
-| ✨ Feature | ⚙️ Stack |
-|:---|:---|
-| 👤 **Customer directory** | Name · phone · email · lifetime value |
-| 📊 **Auto-aggregated balance** | Purchases − deposits = net outstanding |
-| 📝 **Repayment log** | Timestamp · amount · method (Cash / Card / UPI) |
-| 📧 **Batch overdue reminders** | `nodemailer` · HTML emails · configurable threshold |
-| 💬 **One-click WhatsApp** | Pre-filled message via `wa.me` |
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, Vite 6, React Router 6, Tailwind CSS, Ant Design, Axios, Lucide React, React Icons, jsPDF, `qr-scanner`, `react-to-print`, React Toastify |
+| **Backend** | Node.js 22+ (ESM), Express 5, Mongoose 8, Joi, `jsonwebtoken`, `bcrypt`, Multer, Nodemailer, Cloudinary SDK |
+| **Database** | MongoDB (replica set or transaction-capable sharded cluster required for multi-document checkout transactions) |
+| **Testing & Tooling** | Node.js built-in test runner (`node --test`), Supertest, `mongodb-memory-server-core`, ESLint 9 |
+| **Containerization & Proxy** | Docker (multi-stage Node 22 + Nginx Alpine), Docker Compose, Nginx reverse proxy |
 
 ---
 
-<div align="center">
-
-### `━━━━━━━━━━━━━━━` 04 · Supplier Ledger  `━━━━━━━━━━━━━━━`
-
-</div>
-
-<table>
-<tr>
-<td width="60%" valign="top">
-
-```
-╭─── VENDOR ACCOUNTS ────────────────────────────────────╮
-│                                                        │
-│   Distributor         Date     Owing          Invoice  │
-│   ──────────────────────────────────────────────────   │
-│   Sharma Wholesale   14-Oct   ₹ 17,000       Attached  │
-│   Krishna Traders    12-Oct   ₹      0       Attached  │
-│   Patel Distributor  09-Oct   ₹ 26,200       Attached  │
-│                                                        │
-╰────────────────────────────────────────────────────────╯
-```
-
-</td>
-<td width="40%" valign="top">
-
-#### Capabilities
-
-- 📸 **Cloud invoice archival** — JPEG/PNG · 5 MB cap
-- 💰 **Outstanding payable tracking** per vendor
-- 🗓️ **Invoice date audit** for reconciliation
-- 🔗 **Cloudinary CDN** — receipts accessible anywhere
-
-</td>
-</tr>
-</table>
-
----
-
-<div align="center">
-
-### `━━━━━━━━━━━━━━━` 05 · Visual Analytics  `━━━━━━━━━━━━━━━`
-
-</div>
-
-> *8 live dashboards powered by MongoDB Charts · auto-refresh every 5 minutes.*
-
-<table>
-<tr>
-<td width="50%" align="top">
-
-```
-┌─ Stock Levels vs Reorder ──────────┐
-│  ▁▂▃▅▇█▇▅▃▂▁▂▃▅▇                   │
-└────────────────────────────────────┘
-
-┌─ Top-Selling Products ─────────────┐
-│  ████████████████ Maggi            │
-│  ████████████     Parle-G          │
-│  ██████           Amul             │
-└────────────────────────────────────┘
-
-┌─ Total Sales / Day ────────────────┐
-│  ▂▃▅▇█▇▅▃▂ ▂▃▅▇█▇▅▃▂               │
-└────────────────────────────────────┘
-
-┌─ Average Txn / Month ──────────────┐
-│  ▆▇█▇▆▅▆▇█▇▆▅▆▇█▇▆▅                │
-└────────────────────────────────────┘
-```
-
-</td>
-<td width="50%" align="top">
-
-```
-┌─ Product Sales Volume ─────────────┐
-│  ████████ ██████ ████ ██ █         │
-└────────────────────────────────────┘
-
-┌─ Expiration Monitoring ────────────┐
-│  Fresh: 342  |  Near: 28  | Exp: 4 │
-└────────────────────────────────────┘
-
-┌─ Stock Status Overview ────────────┐
-│  In Stock: 289 | Low: 42 | Out: 15 │
-└────────────────────────────────────┘
-
-┌─ Total Quantity Sold ──────────────┐
-│  1,247 units this month            │
-└────────────────────────────────────┘
-```
-
-</td>
-</tr>
-</table>
-
-Plus 🗓️ **interactive invoice calendar** — filter by day / month with daily revenue summary.
-
----
-
-<div align="center">
-
-### `━━━━━━━━━━━━━━━` 06 · Operational Scratchpad  `━━━━━━━━━━━━━━━`
-
-</div>
-
-```
-╭──────────────────────────────────────────────╮
-│  NOTES                                       │
-├──────────────────────────────────────────────┤
-│                                              │
-│  ▸ Return requested - Amul Butter batch A42  │
-│  ▸ Reorder: Parle-G (qty down to 12)         │
-│  ▸ Handover: shift change 6pm                │
-│  ▸ Call Krishna Traders re: invoice mismatch │
-│                                              │
-╰──────────────────────────────────────────────╯
-     💾 persisted to localStorage
-```
-
----
-
-## 🛠️ Technology Stack
-
-<table>
-<tr>
-<td valign="top" width="33%">
-
-### ⚛️ Frontend
-
-| Tech | Version |
-|:---|:---|
-| React | `18.3.1` |
-| Vite | `6.2.5` |
-| Tailwind CSS | `3.4.13` |
-| React Router DOM | `6.26.2` |
-| Context API | *native* |
-| Axios | `1.7.7` |
-| Ant Design | `5.24.6` |
-| Framer Motion | `12.6.3` |
-| Lucide + React Icons | `0.487` · `5.5` |
-| QR Scanner | `1.4.2` |
-| jsPDF | `3.0.1` |
-| React-To-Print | `3.0.1` |
-| React Datepicker | `8.3.0` |
-| MongoDB Charts SDK | `3.3.1` |
-| React Toastify | `10.0.5` |
-
-</td>
-<td valign="top" width="33%">
-
-### ⚙️ Backend
-
-| Tech | Version |
-|:---|:---|
-| Node.js | `18.x` · `20.x` |
-| Express.js | `5.1.0` |
-| Mongoose | `8.13.2` |
-| jsonwebtoken | `9.0.2` |
-| bcrypt | `5.1.1` |
-| Joi | `17.13.3` |
-| Multer | `1.4.5-lts.2` |
-| Cloudinary SDK | `2.6.0` |
-| Nodemailer | `7.0.9` |
-| CORS | `2.8.5` |
-| dotenv | `16.4.7` |
-
-</td>
-<td valign="top" width="33%">
-
-### 🏗️ Infrastructure
-
-| Tech | Role |
-|:---|:---|
-| Docker | Multi-stage container builds |
-| Nginx Alpine | Reverse proxy · static server |
-| Docker Compose | Multi-container bridge |
-| Vercel | Serverless + SPA hosting |
-
-### ☁️ Cloud Services
-
-| Service | Role |
-|:---|:---|
-| MongoDB Atlas | Primary datastore |
-| Cloudinary | Receipt image CDN |
-| Gmail SMTP | Nodemailer transport |
-| QRServer API | QR image generation |
-| MongoDB Charts | Embedded analytics |
-
-</td>
-</tr>
-</table>
-
----
-
-## 🏛️ System Architecture
+## System Architecture
 
 ```mermaid
-flowchart TD
-    subgraph Client["🖥️ FRONTEND · React 18 + Vite"]
-        UI["UI Layer<br/>Tailwind + Ant Design + Framer Motion"]
-        State["State<br/>StoreContext + localStorage"]
-        Hardware["Hardware APIs<br/>qr-scanner · window.print · wa.me"]
-        Export["Document Engine<br/>jsPDF + react-to-print"]
-    end
+flowchart LR
+    Browser["Shop Owner Browser (React + Vite SPA)"]
+    Nginx["Nginx Reverse Proxy (Port 80, Docker)"]
+    API["Express 5 REST API (backend/app.js, Port 3000)"]
+    Auth["JWT Auth & Joi Validation Middleware"]
+    Mongo["MongoDB Replica Set (Transactions & Conditional Updates)"]
+    Cloud["Cloudinary (Supplier Receipt Images)"]
+    Mail["Gmail SMTP via Nodemailer (Payment Reminders)"]
 
-    subgraph Gateway["🌐 GATEWAY · Nginx (Docker Only)"]
-        Nginx["Nginx :80<br/>/ → React Static<br/>/myapi/ → Express"]
-    end
-
-    subgraph Server["⚙️ BACKEND · Express 5 · :3000"]
-        Router["REST Routers<br/>auth · inventory · bill · customer · supplier · profile"]
-        MW["Middleware<br/>CORS · Joi · ensureAuthenticate · Multer"]
-        Controllers["Controllers<br/>Inventory · Bill · Customer · Supplier · Auth · Profile"]
-    end
-
-    subgraph Data["🗄️ DATA & CLOUD"]
-        MongoDB[("MongoDB<br/>users · products · bills<br/>customers · suppliers")]
-        Cloudinary["Cloudinary<br/>receipt CDN"]
-        Gmail["Gmail SMTP<br/>debt emails"]
-        QRServer["QRServer API<br/>QR image gen"]
-        Charts["MongoDB Charts<br/>live dashboards"]
-    end
-
-    UI --> Hardware
-    UI --> Export
-    UI --> State
-    State <-->|"HTTP/JSON + JWT"| Gateway
-    Gateway -->|"Proxy"| Router
-    State <-->|"Direct Dev"| Router
-    Router --> MW
-    MW --> Controllers
-    Controllers <-->|"Mongoose"| MongoDB
-    Controllers -->|"Upload"| Cloudinary
-    Controllers -->|"SMTP"| Gmail
-    UI -.->|"Fetch QR"| QRServer
-    UI -.->|"Embed"| Charts
+    Browser -->|"HTTPS / HTTP (JWT Authorization)"| Nginx
+    Browser -.->|"Direct in Local Dev (VITE_API_URL)"| API
+    Nginx -->|"/myapi/* -> /api/*"| API
+    API --> Auth
+    Auth --> API
+    API -->|"Mongoose ODM & Sessions"| Mongo
+    API -->|"Multer Upload -> Cloudinary"| Cloud
+    API -->|"Overdue Balance Alerts"| Mail
 ```
-
-### 🔒 Multi-Tenant Data Isolation
-
-Every core document (`Product` · `Bill` · `Customer` · `Supplier`) carries an `owner` field populated from the verified JWT:
-
-```javascript
-const documents = await Product.find({ owner: req.user.email });
-//                                    ▲
-//                                    └── every read/write scoped to merchant
-```
-
-**Store A can never see Store B's data** — enforced at the query layer, not the UI.
 
 ---
 
-## 📂 Repository Structure
+## Directory Structure
 
 ```text
 ShopManager-Smart-Inventory-Management-App/
-│
-├── 🐳 docker-compose.yml              Multi-container: Nginx + Backend
-├── 🐳 dockerfile                      Multi-stage React → Nginx runtime
-├── 📖 readme.md
-│
-├── 🌐 Nginx/
-│   └── default.conf                   / → React  ·  /myapi/ → Express
-│
-├── ⚙️ backend/                        ── Express REST API ──
-│   ├── server.js                      Bootstrap · middleware · routes
-│   ├── vercel.json                    Serverless deploy descriptor
-│   ├── dockerfile                     Two-stage Node container
+├── backend/
 │   ├── config/
-│   │   └── cloudinary.js              SDK config + upload helper
+│   │   └── cloudinary.js          # Cloudinary upload helper and temp file cleanup
 │   ├── controllers/
-│   │   ├── AuthController.js          signup (bcrypt) · login (JWT)
-│   │   ├── BillController.js          POS bill · stock decrement · history
-│   │   ├── CustomerController.js      Customer CRUD + batch email reminders
-│   │   ├── dbController.js            Mongoose connection
-│   │   ├── InventoryController.js     Product CRUD + search
-│   │   ├── ProductController.js       Read-only product list
-│   │   ├── ProfileController.js       Store/user profile
-│   │   └── SupplierController.js      Supplier + Cloudinary upload
+│   │   ├── AuthController.js      # Signup & login (bcrypt + JWT HS256)
+│   │   ├── BillController.js      # Transactional checkout & atomic payment updates
+│   │   ├── CustomerController.js  # Customer CRUD & overdue email reminders
+│   │   ├── InventoryController.js # Owner-scoped product CRUD & literal regex search
+│   │   ├── ProductController.js   # Catalog listing for billing
+│   │   ├── ProfileController.js   # Shop owner profile fetch & update
+│   │   ├── SupplierController.js  # Supplier ledger & receipt upload
+│   │   └── dbController.js        # Fail-fast env validation & Mongoose connection
 │   ├── Middleware/
-│   │   ├── auth.js                    ensureAuthenticate · JWT verify
-│   │   ├── AuthValidation.js          Joi rules (signup · login)
-│   │   └── multer.js                  5 MB cap · image-only
+│   │   ├── auth.js                # JWT HS256 verification (Bearer & raw token)
+│   │   ├── AuthValidation.js      # Joi validation for signup/login
+│   │   └── multer.js              # Local image upload filter (JPEG/PNG)
 │   ├── models/
-│   │   ├── Bill.js                    Line items · deposits · history
-│   │   ├── Customer.js                Contact info
-│   │   ├── Product.js                 Pricing · stock · supplier · expiry
-│   │   ├── supplier.js                Dues · Cloudinary URL
-│   │   └── User.js                    Password toJSON strip
-│   └── routes/
-│       ├── authRoutes.js              /sign-up · /login
-│       ├── billRoutes.js              /create · /getbill · /update/:id
-│       ├── customerRoutes.js          /add · /all · /send-reminders
-│       ├── inventoryRoutes.js         /add · /list · /update · /delete
-│       ├── productRoutes.js           /products
-│       ├── profileRoutes.js           /profile · /manage-profile
-│       └── supplierRoutes.js          /supplier-data · /suppliers
-│
-└── 🖥️ Frontend/                        ── React 18 + Vite SPA ──
-    ├── index.html
-    ├── vercel.json                    SPA rewrite rules
-    ├── vite.config.js
-    ├── tailwind.config.js
-    ├── postcss.config.js
-    ├── eslint.config.js
-    ├── public/
-    │   ├── addproduct.png
-    │   ├── billgen.png
-    │   ├── logo.gif
-    │   ├── productlist.png
-    │   ├── sales.png
-    │   └── showbill.png
-    └── src/
-        ├── App.jsx                    Routes + PrivateRoute gate
-        ├── main.jsx                   React DOM root
-        ├── utils.js                   Toastify helpers
-        ├── Context/
-        │   └── StoreContext.jsx       Auth · bills · customers global store
-        └── component/
-            ├── billgenerator.jsx      POS screen + camera scanner
-            ├── dashboard.jsx          Merchant dashboard
-            ├── inventorymanager.jsx   CRUD + QR generation
-            ├── ProductList.jsx        Catalog + stock/expiry filters
-            ├── CustomerAccount.jsx    Credit ledger overview
-            ├── CustomerHistory.jsx    Per-customer ledger + repay modal
-            ├── SupplierData.jsx       Vendor ledger + receipt upload
-            ├── StockAnalysis.jsx      Embedded MongoDB Charts
-            ├── ShowBill.jsx           Invoice archive + calendar
-            ├── Notes.jsx              localStorage scratchpad
-            ├── login.jsx / signup.jsx
-            ├── navbar.jsx / footer.jsx
-            └── profile.jsx
+│   │   ├── Bill.js                # Itemized bills, totals, deposits & payment history
+│   │   ├── Customer.js            # Customer directory scoped by owner
+│   │   ├── Product.js             # Inventory catalog scoped by owner
+│   │   ├── supplier.js            # Supplier payment records & receipt URLs
+│   │   └── User.js                # Shop owner account (password stripped in toJSON)
+│   ├── routes/                    # Express routers for auth, bill, customer, inventory, product, profile, supplier
+│   ├── scripts/
+│   │   └── check.js               # Recursive Node.js syntax check across backend JS files
+│   ├── test/
+│   │   ├── unit.test.js           # 15 offline HTTP & mocked persistence tests
+│   │   └── api.test.js            # 3 MongoDB replica-set integration & concurrency tests
+│   ├── app.js                     # Express app, CORS, /health, routes, error handler
+│   ├── money.js                   # Integer-paise parser & validator
+│   ├── server.js                  # Env bootstrap, DB connect & HTTP listener
+│   ├── .env.example               # Safe backend environment template
+│   └── dockerfile                 # Multi-stage Node 22 backend container
+├── Frontend/
+│   ├── public/                    # Static assets & application screenshots
+│   ├── src/
+│   │   ├── Context/
+│   │   │   └── StoreContext.jsx   # Auth token, customer/bill state & API base URL
+│   │   ├── component/             # UI views (billgenerator, inventorymanager, CustomerHistory, dashboard, etc.)
+│   │   ├── App.jsx                # Application routes & layout
+│   │   └── main.jsx               # React entry point
+│   ├── .env.example               # Safe frontend environment template
+│   └── vite.config.js             # Vite configuration
+├── docs/
+│   └── CODE0_DEVELOPMENT_LOG.md   # Detailed AI-assisted development & verification log
+├── nginx/
+│   └── default.conf               # SPA static hosting & /myapi reverse proxy
+├── dockerfile                     # Multi-stage frontend build + Nginx runtime
+├── docker-compose.yml             # Backend + Nginx orchestration with health checks
+└── readme.md                      # Project documentation
 ```
 
 ---
 
-## 📋 Prerequisites
+## Database Schema & Entity Relationships
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### ✅ Required
-
-| | Item | Version |
-|:--:|:---|:---|
-| 📦 | **Node.js** | `v18.x` / `v20.x` (LTS · tested to v24) |
-| 📦 | **npm** | `v9.x+` |
-| 🗄️ | **MongoDB** | Local `:27017` or Atlas URI |
-| 🌐 | **Browser** | Chrome · Firefox · Edge · Safari |
-| 📷 | **Camera permission** | Required for QR scan |
-
-</td>
-<td width="50%" valign="top">
-
-### ⚙️ Optional
-
-| | Item | Why |
-|:--:|:---|:---|
-| 📧 | **Gmail + App Password** | Debt reminder emails |
-| ☁️ | **Cloudinary account** | Supplier receipt CDN |
-| 🐳 | **Docker + Compose** | Containerized deploy |
-
-</td>
-</tr>
-</table>
-
----
-
-## ⚙️ Installation & Setup
-
-### `» 01` — Clone
-
-```bash
-git clone https://github.com/yash-shende99/ShopManager-Smart-Inventory-Management-App.git
-cd ShopManager-Smart-Inventory-Management-App
-```
-
-### `» 02` — Configure Backend
-
-```bash
-cd backend
-npm install
-```
-
-Create `backend/.env`:
-
-```env
-PORT=3000
-MONGO_URL=mongodb+srv://<user>:<pass>@cluster0.mongodb.net/shopmanager?retryWrites=true&w=majority
-JWT_SECRET=your_super_secret_jwt_key_min_32_characters
-
-# Optional — email reminders
-EMAIL_USER=your_store_email@gmail.com
-EMAIL_PASS=your_16_character_gmail_app_password
-
-# Optional — Cloudinary receipt uploads
-CLOUDINARY_NAME=your_cloudinary_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-```
-
-> 🪟 Windows: `New-Item -ItemType File -Name .env` &nbsp;·&nbsp; 🐧 Linux/macOS: `touch .env`
-
-### `» 03` — Configure Frontend
-
-```bash
-cd ../Frontend
-npm install
-```
-
-> 💡 **Dev default:** `StoreContext.jsx` points to `http://localhost:3000`. Ensure backend runs on port `3000`.
-
----
-
-## 🔐 Environment Variables
-
-<div align="center">
-
-**`backend/.env`**
-
-</div>
-
-| 🔑 Variable | ✅ Req | 🎯 Default | 📝 Purpose |
-|:---|:--:|:---|:---|
-| `PORT` | ○ | `3000` | Express listen port |
-| `MONGO_URL` | ✅ | — | MongoDB connection URI |
-| `JWT_SECRET` | ✅ | — | JWT signing key |
-| `EMAIL_USER` | ○ | — | Gmail address for Nodemailer |
-| `EMAIL_PASS` | ○ | — | Gmail 16-char App Password |
-| `CLOUDINARY_NAME` | ○ | — | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | ○ | — | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | ○ | — | Cloudinary API secret |
-
-> [!CAUTION]
-> 🚨 **Never commit `backend/.env`.** Add it to `.gitignore`. Rotate any leaked keys immediately.
-
----
-
-## 🏃 Running the Application
-
-### ▸ Local Development
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-#### Terminal 1 · Backend
-
-```bash
-cd backend
-npm run server     # nodemon
-# or
-npm start          # plain node
-```
-
-**Expected:**
-```
-server listening on port 3000
-mongodb connected successfully
-```
-
-</td>
-<td width="50%" valign="top">
-
-#### Terminal 2 · Frontend
-
-```bash
-cd Frontend
-npm run dev
-```
-
-**Expected:**
-```
-VITE v6.2.5 ready
-→ http://localhost:5173/
-```
-
-</td>
-</tr>
-</table>
-
-**🌐 Open:** [http://localhost:5173](http://localhost:5173)
-
-### ▸ Docker Compose
-
-```bash
-docker compose up --build
-```
-
-| 🌐 Service | 🔗 URL |
-|:---|:---|
-| Frontend + Proxy | `http://localhost:80` |
-| Nginx routes `/` | → React static bundle |
-| Nginx routes `/myapi/` | → `backend:3000` (internal) |
-
-Stop: `docker compose down`
-
----
-
-## 📖 User Walkthrough
-
-```
-┌───────┐    ┌───────┐    ┌───────┐    ┌───────┐    ┌───────┐    ┌───────┐
-│   1   │ →  │   2   │ →  │   3   │ →  │   4   │ →  │   5   │ →  │   6   │
-├───────┤    ├───────┤    ├───────┤    ├───────┤    ├───────┤    ├───────┤
-│ Sign  │    │Stock  │    │ Print │    │  POS  │    │Manage │    │Review │
-│  up   │    │Setup  │    │  QR   │    │ scan  │    │ khata │    │analyt.│
-└───────┘    └───────┘    └───────┘    └───────┘    └───────┘    └───────┘
-```
-
-**`①`** **Merchant Onboarding** — Register at `/signup` → login at `/login` → 24h JWT stored in `localStorage`.
-
-**`②`** **Catalog Creation** — Open **Inventory Manager** → **Add Product** → name · category · cost · selling · qty · reorder · supplier · expiry.
-
-**`③`** **Print QR Labels** — Click the **QR icon** → auto-generated → **Print QR Code** for shelf / packaging.
-
-**`④`** **POS Billing** — Open **Bill Generator** → **Start Scanner** → hold product QR to camera → auto-added. Enter customer + deposit (or leave blank for full payment) → **Create Bill**.
-→ **Save as PDF** or **Share via WhatsApp**.
-
-**`⑤`** **Khata Management** — Open **Customer Accounts** → view outstanding balances → **View History** for itemized unpaid bills → **Update Deposit** on repayment → **Send Reminders** with day threshold fires batch HTML emails.
-
-**`⑥`** **Supplier Ledger** — Open **Supplier Data** → log deliveries · payables · deposits · attach photo scan → uploaded to Cloudinary.
-
-**`⑦`** **Analytics** — Open **Stock Analysis** → 8 live MongoDB Charts panels.
-
----
-
-## 📡 API Reference
-
-> **Auth header:** `Authorization: <jwt_token>`
-
-<details>
-<summary><b>🔑 Auth</b> — <code>/api</code></summary>
-
-<br>
-
-| Method | Endpoint | Auth | Payload | Response |
-|:---:|:---|:--:|:---|:---|
-| `POST` | `/api/sign-up` | ❌ | `{ name, email, password, phoneNumber }` | `200 OK` |
-| `POST` | `/api/login` | ❌ | `{ email, password }` | `{ jwttoken, email, name }` |
-
-</details>
-
-<details>
-<summary><b>👤 Profile</b> — <code>/api</code></summary>
-
-<br>
-
-| Method | Endpoint | Auth | Payload | Response |
-|:---:|:---|:--:|:---|:---|
-| `GET` | `/api/profile` | ✅ | — | `{ user: { name, email, phoneNumber } }` |
-| `POST` | `/api/manage-profile` | ✅ | `{ phoneNumber, businessName }` | `200 OK` |
-
-</details>
-
-<details>
-<summary><b>📦 Inventory</b> — <code>/api/inventory</code> · <code>/api</code></summary>
-
-<br>
-
-| Method | Endpoint | Auth | Payload / Query |
-|:---:|:---|:--:|:---|
-| `POST` | `/api/inventory/add` | ✅ | Product JSON |
-| `GET` | `/api/inventory/list?search=` | ✅ | Optional regex term |
-| `PUT` | `/api/inventory/update-product/:id` | ✅ | `{ quantity, actualPrice, sellingPrice }` |
-| `DELETE` | `/api/inventory/delete/:id` | ✅ | — |
-| `GET` | `/api/products` | ✅ | — |
-
-</details>
-
-<details>
-<summary><b>🧾 Billing & POS</b> — <code>/api/bill</code></summary>
-
-<br>
-
-| Method | Endpoint | Auth | Payload |
-|:---:|:---|:--:|:---|
-| `POST` | `/api/bill/create` | ✅ | `{ customerName, phoneNumber, deposit, customerId, items }` |
-| `GET` | `/api/bill/getbill` | ✅ | — |
-| `PUT` | `/api/bill/update/:billId` | ✅ | `{ history: depositAmount }` |
-
-</details>
-
-<details>
-<summary><b>👥 Customer & Ledger</b> — <code>/api/customer</code></summary>
-
-<br>
-
-| Method | Endpoint | Auth | Payload |
-|:---:|:---|:--:|:---|
-| `POST` | `/api/customer/add` | ✅ | `{ customerName, phoneNumber, email }` |
-| `GET` | `/api/customer/all` | ✅ | — |
-| `POST` | `/api/customer/send-reminders` | ✅ | `{ days: number }` |
-
-</details>
-
-<details>
-<summary><b>🚚 Supplier</b> — <code>/api/supplier</code></summary>
-
-<br>
-
-| Method | Endpoint | Auth | Payload |
-|:---:|:---|:--:|:---|
-| `POST` | `/api/supplier/supplier-data` | ✅ | Multipart · `supplierName · totalPayment · depositAmount · date · image` |
-| `GET` | `/api/supplier/suppliers` | ✅ | — |
-
-</details>
-
----
-
-## 🗄️ Database & Data Models
+All operational collections (`Product`, `Customer`, `Bill`, `Supplier`) store an `owner` field matching the authenticated `User.email` to enforce strict per-tenant isolation.
 
 ```mermaid
 erDiagram
-    USER ||--o{ PRODUCT : owns
-    USER ||--o{ BILL : creates
-    USER ||--o{ CUSTOMER : manages
-    USER ||--o{ SUPPLIER : maintains
-    CUSTOMER ||--o{ BILL : "associated with"
+    USER ||--o{ PRODUCT : "owns (owner = email)"
+    USER ||--o{ CUSTOMER : "owns (owner = email)"
+    USER ||--o{ BILL : "owns (owner = email)"
+    USER ||--o{ SUPPLIER : "owns (owner = email)"
+    CUSTOMER ||--o{ BILL : "linked via customerId (optional)"
+    PRODUCT ||--o{ BILL : "referenced in items[].productId"
 
     USER {
-        string _id PK
+        ObjectId _id PK
         string name
         string email UK
-        string password "bcrypt hash"
+        string password
         string phoneNumber
         date lastSMSNotificationDate
-        date createdAt
-        date updatedAt
     }
 
     PRODUCT {
-        string _id PK
-        string owner FK "User email"
+        ObjectId _id PK
+        string owner
         string name
         string category
         number actualPrice
@@ -986,346 +222,247 @@ erDiagram
         string supplier
         number discount
         date expirationDate
-        date dateAdded
-        date dateUpdated
     }
 
     CUSTOMER {
-        string _id PK
-        string owner FK "User email"
+        ObjectId _id PK
+        string owner
         string customerName
         string phoneNumber
         string email
-        date createdAt
-        date updatedAt
     }
 
     BILL {
-        string _id PK
-        string owner FK "User email"
-        string customerName
-        string customerId FK
+        ObjectId _id PK
+        string owner
         string billNumber UK
+        string customerId
+        string customerName
         string phoneNumber
         number grandTotal
-        number netQuantity
         number deposit
-        date date
+        number netQuantity
         array items
         array history
+        date date
     }
 
     SUPPLIER {
-        string _id PK
-        string owner FK "User email"
+        ObjectId _id PK
+        string owner
         string supplierName
         string totalPayment
         string depositAmount
         string Date
-        string imageUrl "Cloudinary secure_url"
-        date createdAt
-        date updatedAt
+        string imageUrl
     }
 ```
 
 ---
 
-## 🧪 Testing & Code Quality
+## REST API Endpoints
 
-<div align="center">
+All protected endpoints require `Authorization: Bearer <token>` (legacy raw `<token>` headers are also accepted for backward compatibility). Missing, invalid, expired, or ownerless tokens return `401`.
 
-### ▸ Frontend Lint
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/health` | No | Readiness probe: returns `200 { status: "ready" }` when MongoDB is connected, `503` otherwise |
+| `POST` | `/api/sign-up` | No | Register a shop owner (validates email, password, 10-digit phone; hashes password with bcrypt) |
+| `POST` | `/api/login` | No | Authenticate shop owner and issue 24h `HS256` JWT (`401` on invalid credentials) |
+| `GET` | `/api/profile` | Yes | Fetch authenticated shop owner's profile (password excluded via `toJSON`) |
+| `POST` | `/api/manage-profile` | Yes | Update shop owner's business name and phone number |
+| `GET` | `/api/inventory/list?search=` | Yes | List owner's products with optional literal, case-insensitive search on name, category, and supplier |
+| `POST` | `/api/inventory/add` | Yes | Add a product with validated stock, prices (paise precision), and discount (`0–100%`) |
+| `PUT` | `/api/inventory/update-product/:id` | Yes | Update owner-scoped product quantity, `actualPrice`, and `sellingPrice` |
+| `DELETE` | `/api/inventory/delete/:id` | Yes | Delete an owner-scoped product (`404` if not found or foreign) |
+| `GET` | `/api/products` | Yes | Fetch owner's product catalog for billing |
+| `POST` | `/api/bill/create` | Yes | Transactional checkout: decrement stock and create bill in one MongoDB transaction |
+| `GET` | `/api/bill/getbill` | Yes | Return all bills owned by the authenticated user |
+| `PUT` | `/api/bill/update/:billId` | Yes | Record an additional payment with atomic balance check (`409` on overpayment, `404` on foreign/missing bill) |
+| `GET` | `/api/customer/all` | Yes | List all customers belonging to the authenticated owner |
+| `POST` | `/api/customer/add` | Yes | Create a validated customer record |
+| `POST` | `/api/customer/send-reminders` | Yes | Send Gmail payment reminders to customers with outstanding balances older than `days` |
+| `POST` | `/api/supplier/supplier-data` | Yes | Upload supplier receipt image (JPEG/PNG) to Cloudinary and save payment record |
+| `GET` | `/api/supplier/suppliers` | Yes | List owner's supplier payment records |
 
-</div>
+---
 
-```bash
-cd Frontend
-npm run lint
+## Authentication & Authorization Design
+
+- **Password Storage:** Passwords are hashed using `bcrypt` (10 salt rounds) before saving to MongoDB, and `User.schema` strips `password` in `toJSON`.
+- **Token Issuance & Verification:** `POST /api/login` signs tokens with `process.env.JWT_SECRET` (`expiresIn: "24h"`). `backend/Middleware/auth.js` verifies signatures strictly with `{ algorithms: ['HS256'] }`, validates that `user.email` is a non-empty string, and attaches `req.user`.
+- **Fail-Closed Auth:** If `JWT_SECRET` is missing at runtime, auth middleware returns `503`; `dbController.js` also refuses to start the server without both `MONGO_URL` and `JWT_SECRET`.
+- **Upload Gatekeeping:** On `POST /api/supplier/supplier-data`, `ensureAuthenticate` executes *before* `upload.single('image')` so unauthenticated callers cannot write temporary files to disk.
+- **Tenant Isolation:** Every read, update, and delete query filters by `owner: req.user.email`. Client-supplied `owner` fields in request payloads are stripped or overwritten.
+
+---
+
+## Billing, Inventory & Payment Workflow
+
+### 1. Integer-Paise Arithmetic (`backend/money.js`)
+To avoid binary floating-point rounding bugs (e.g., `0.1 + 0.2`), monetary inputs and discounts are parsed via `paise(value)` into integer paise (up to 12 integer digits and at most 2 decimal places). Line discounts are computed in basis points using `BigInt` and rounded once per line to the nearest paisa.
+
+### 2. Transactional Checkout (`POST /api/bill/create`)
+Example request body:
+```json
+{
+  "customerName": "Walk-in",
+  "deposit": "20.00",
+  "items": [{ "productId": "64af6422a9ab1a15c3d94201", "quantity": 1 }]
+}
+```
+1. Joi validates the cart (1–100 unique `productId` entries, positive integer quantities, valid `deposit`).
+2. Inside `mongoose.connection.transaction(async session => { ... })`:
+   - If `customerId` is provided, the customer is verified under `{ _id: customerId, owner }` and the stored name/phone are used.
+   - For each cart line, `Product.findOneAndUpdate({ _id: productId, owner, quantity: { $gte: quantity } }, { $inc: { quantity: -quantity }, $currentDate: { dateUpdated: true } }, { session })` atomically reserves stock.
+   - Any missing product or insufficient stock throws `CheckoutError(409)` and aborts the transaction, rolling back all earlier decrements.
+   - Server-stored `sellingPrice` and `discount` determine line totals and `grandTotal` (client-supplied prices/totals are ignored).
+   - If `deposit > grandTotal`, the transaction aborts with `400`.
+   - The `Bill` document is saved on the same `session` and returns `201`.
+3. If MongoDB does not support transactions (e.g., standalone instance, error code `20`), checkout fails closed with `503` rather than writing partial stock changes.
+
+### 3. Atomic Follow-Up Payments (`PUT /api/bill/update/:billId`)
+Sending `{"history": "70.00"}` executes a single `Bill.findOneAndUpdate` aggregation pipeline scoped to `{ _id: billId, owner }` with an `$expr` guard ensuring `round(deposit * 100) + amountPaise <= round(grandTotal * 100)`. In one atomic write, `deposit` is incremented and the matching payment entry is appended to `history`. If no document matched, `Bill.exists({ _id: billId, owner })` distinguishes `409 Payment exceeds balance` from `404 Bill not found`.
+
+---
+
+## Prerequisites
+
+- **Node.js:** v22.13+ (tested on Node.js v24.21.0) and npm
+- **MongoDB:** Replica set (e.g., local `rs0` or MongoDB Atlas) or transaction-capable sharded cluster. A standalone MongoDB instance cannot execute `POST /api/bill/create`.
+- **Optional (for full feature coverage):** Gmail App Password (payment reminders), Cloudinary account (supplier receipts), Docker & Docker Compose v2.24+ (containerized deployment).
+
+---
+
+## Installation & Environment Configuration
+
+Run these commands from the repository root (PowerShell examples shown):
+
+```powershell
+npm.cmd --prefix backend ci
+npm.cmd --prefix Frontend ci
+Copy-Item backend/.env.example backend/.env
+Copy-Item Frontend/.env.example Frontend/.env
 ```
 
-ESLint 9 + `eslint-plugin-react` · `react-hooks` · `react-refresh`.
+Configure `backend/.env` and `Frontend/.env` using safe values (never commit `.env` files):
 
-<div align="center">
+| File | Variable | Required | Example / Default | Purpose |
+| :--- | :--- | :---: | :--- | :--- |
+| `backend/.env` | `MONGO_URL` | Yes | `mongodb://127.0.0.1:27017/shopmanager?replicaSet=rs0` | MongoDB replica-set connection string |
+| `backend/.env` | `JWT_SECRET` | Yes | `<generate-64-char-random-hex>` | Secret key for signing HS256 JWTs |
+| `backend/.env` | `PORT` | No | `3000` | Backend HTTP port |
+| `backend/.env` | `FRONTEND_ORIGIN` | No | `http://localhost:5173` | Allowed CORS origin (no trailing slash) |
+| `backend/.env` | `EMAIL_USER` | Optional | `your-shop@gmail.com` | Gmail sender for overdue reminders |
+| `backend/.env` | `EMAIL_PASS` | Optional | `<gmail-app-password>` | Gmail App Password for Nodemailer |
+| `backend/.env` | `CLOUDINARY_NAME` | Optional | `<your-cloud-name>` | Cloudinary cloud name for receipts |
+| `backend/.env` | `CLOUDINARY_API_KEY` | Optional | `<your-api-key>` | Cloudinary API key |
+| `backend/.env` | `CLOUDINARY_API_SECRET` | Optional | `<your-api-secret>` | Cloudinary API secret |
+| `Frontend/.env` | `VITE_API_URL` | No | `http://localhost:3000` | Backend API base URL (omit trailing `/api`; embedded at build time) |
 
-### ▸ Build Verification
+---
 
-</div>
+## Running Locally
 
-```bash
-cd Frontend
-npm run build
+Start the backend and frontend in separate terminals:
+
+```powershell
+# Terminal 1: Backend API (waits for MongoDB before listening)
+npm.cmd --prefix backend start
 ```
 
-Runs `vite build` → outputs to `Frontend/dist/`.
-
-<div align="center">
-
-### ▸ Test Status
-
-</div>
-
-| 🧪 Layer | Status |
-|:---|:---:|
-| Frontend lint | ✅ Configured |
-| Frontend build | ✅ Working |
-| Backend tests | ⏳ Not yet implemented |
-| Manual E2E | ✅ All API flows verified |
-
-**Recommended stack for contributors:** Jest · Supertest (backend) · Vitest + RTL (frontend).
-
----
-
-## 🚀 Deployment Configuration
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### ▸ Vercel
-
-- **Frontend** (`Frontend/vercel.json`) — SPA rewrite: `"source": "/(.*)", "destination": "/"` → React Router handles routes on refresh
-- **Backend** (`backend/vercel.json`) — `@vercel/node` serverless function routes to Express
-
-</td>
-<td width="50%" valign="top">
-
-### ▸ Docker + Nginx
-
-- **Root `dockerfile`** — Multi-stage: `node:20-alpine` builds → `nginx:alpine` serves
-- **`backend/dockerfile`** — Two-stage: `node:18` build → `node:18-slim` runtime
-- **`docker-compose.yml`** — `app-network` bridge · Nginx proxy to backend
-
-</td>
-</tr>
-</table>
-
----
-
-## 🔒 Security & Privacy Considerations
-
-| 🛡️ Layer | ⚙️ Implementation |
-|:---|:---|
-| **Password storage** | `bcrypt` · 10 salt rounds · never plaintext |
-| **Password exposure** | `User.toJSON` strips `password` before serialization |
-| **Input validation** | Joi schemas (`AuthValidation.js`) — email · password length · 10-digit phone |
-| **JWT auth** | `ensureAuthenticate` middleware · missing header → `403` |
-| **Multi-tenant isolation** | `{ owner: req.user.email }` on every read/write |
-| **Upload safeguards** | Multer · `image/jpeg` + `image/png` only · 5 MB cap · immediate temp cleanup |
-
----
-
-## ❓ Troubleshooting & FAQ
-
-<details>
-<summary><b>① <code>MongooseServerSelectionError</code> / <code>ECONNREFUSED</code></b></summary>
-
-<br>
-
-**Symptom:** Crash on startup · `Error Occurred in mongodb Connection`
-
-**Cause:** Bad `MONGO_URL` · IP not whitelisted in Atlas
-
-**Fix:**
-1. Atlas → **Network Access** → **Add IP** → `0.0.0.0/0` (dev only)
-2. URL-encode special chars in DB password (`@` → `%40`, etc.)
-
-</details>
-
-<details>
-<summary><b>② Nodemailer fails with <code>535-5.7.8 Invalid login</code></b></summary>
-
-<br>
-
-**Cause:** Using regular Google account password instead of App Password.
-
-**Fix:** Google Account → **Security** → **2-Step Verification** → **App passwords** → generate 16-char password → set as `EMAIL_PASS`.
-
-</details>
-
-<details>
-<summary><b>③ QR camera shows black screen / "Camera Access Denied"</b></summary>
-
-<br>
-
-**Cause:** Browser blocks camera on insecure origins.
-
-**Fix:** Use `http://localhost:5173` or HTTPS. Check browser site permissions.
-
-</details>
-
-<details>
-<summary><b>④ Supplier receipt upload fails (<code>500 Failed to upload image</code>)</b></summary>
-
-<br>
-
-**Cause:** Missing/wrong Cloudinary credentials.
-
-**Fix:** Verify `CLOUDINARY_NAME` · `CLOUDINARY_API_KEY` · `CLOUDINARY_API_SECRET` in `backend/.env` — no quotes.
-
-</details>
-
-<details>
-<summary><b>⑤ Docker backend healthcheck unhealthy</b></summary>
-
-<br>
-
-**Cause:** `docker-compose.yml` curls `/health` but routes mount under `/api`.
-
-**Fix:** Add `app.get('/health', (req, res) => res.status(200).send('OK'))` in `server.js` — or point healthcheck to `/api/products` with auth.
-
-</details>
-
----
-
-## 🚧 Known Limitations & Current Status
-
-| # | Status | Note |
-|:--:|:---:|:---|
-| 01 | ⚠️ | Twilio dependency declared, SMS sending **not active** → reminders use Nodemailer + `wa.me` only |
-| 02 | ⚠️ | Dashboard overview cards show demo stats → real analytics live in `/stockanalysis` |
-| 03 | ⚠️ | `StoreContext.jsx` hardcodes `http://localhost:3000` → should migrate to `import.meta.env.VITE_API_URL` |
-| 04 | ⚠️ | Nginx proxies `/myapi/` but dev clients hit `/api` directly → path mismatch noted for production alignment |
-
----
-
-## 🗺️ Roadmap
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### ✅ Shipped
-
-- ✅ Multi-tenant JWT + bcrypt auth
-- ✅ Product CRUD · reorder · expiry
-- ✅ QR generation + printing
-- ✅ Live camera QR POS billing
-- ✅ jsPDF · react-to-print invoices
-- ✅ WhatsApp + email reminders
-- ✅ Customer khata ledger · installment log
-- ✅ Supplier Cloudinary receipts
-- ✅ MongoDB Charts analytics
-
-</td>
-<td width="50%" valign="top">
-
-### ⏳ Next
-
-- ⏳ `VITE_API_URL` env migration
-- ⏳ `/health` endpoint for Docker
-- ⏳ Jest · Supertest · Vitest suites
-- ⏳ Twilio SMS gateway
-- ⏳ CSV export (inventory · sales)
-- ⏳ Role-based staff accounts (cashier vs manager)
-- ⏳ Barcode printing for shelf labels
-- ⏳ Offline-first PWA mode
-
-</td>
-</tr>
-</table>
-
----
-
-## 🤝 Contributing
-
-```bash
-# 1. Fork on GitHub
-
-# 2. Clone your fork
-git clone https://github.com/<your-username>/ShopManager-Smart-Inventory-Management-App.git
-cd ShopManager-Smart-Inventory-Management-App
-
-# 3. Feature branch
-git checkout -b feature/your-feature-name
-
-# 4. Implement + verify
-cd Frontend && npm run lint && npm run build
-
-# 5. Commit (conventional)
-git commit -m "feat: describe your change cleanly"
-
-# 6. Push + PR
-git push origin feature/your-feature-name
+```powershell
+# Terminal 2: Frontend Vite dev server
+npm.cmd --prefix Frontend run dev
 ```
 
-**Commit types:** `feat` · `fix` · `docs` · `chore` · `refactor` · `test` · `perf`
+- Frontend URL: `http://localhost:5173`
+- Backend health check: `http://localhost:3000/health`
 
 ---
 
-## 📄 License
+## Automated Testing & Verification Results
 
-Backend declares **ISC License** (`backend/package.json`). Commercial licensing per repository owner.
+### Commands
+
+```powershell
+# Backend syntax verification (all 30 JS files)
+npm.cmd --prefix backend run check
+
+# Offline backend unit tests (HTTP & mocked persistence)
+npm.cmd --prefix backend run test:unit
+
+# MongoDB replica-set integration tests (mongodb-memory-server-core)
+npm.cmd --prefix backend run test:integration
+
+# Full backend test suite (unit + integration)
+npm.cmd --prefix backend test
+
+# Frontend lint & production build
+npm.cmd --prefix Frontend run lint
+npm.cmd --prefix Frontend run build
+
+# Docker Compose configuration validation
+docker compose config --quiet
+```
+
+> **Tip for local MongoDB Server:** If MongoDB is already installed locally, set `$env:MONGOMS_SYSTEM_BINARY = 'C:\Program Files\MongoDB\Server\8.0\bin\mongod.exe'` before running `test:integration` to skip downloading the MongoDB binary into `backend/node_modules/.cache/mongodb-binaries`.
+
+### Actual Verified Results
+
+All checks below were executed against the current working tree on Node.js `v24.21.0`:
+
+| Check | Command | Result |
+| :--- | :--- | :--- |
+| Backend syntax check | `npm.cmd --prefix backend run check` | **Passed** — 30 JS files checked, exit code 0 |
+| Backend unit tests | `npm.cmd --prefix backend run test:unit` | **Passed** — 15/15 passed, 0 failed, 0 skipped |
+| Backend MongoDB integration tests | `npm.cmd --prefix backend run test:integration` | **Passed** — 3/3 passed on temporary MongoDB 8.3.16 single-node replica set (signup/login, concurrent payment cap & foreign bill isolation, transactional rollback & concurrent oversell prevention) |
+| Combined backend test suite | `npm.cmd --prefix backend test` | **Passed** — 18/18 passed in 4.59s |
+| Frontend lint | `npm.cmd --prefix Frontend run lint` | **Passed** — 0 errors, 0 warnings |
+| Frontend production build | `npm.cmd --prefix Frontend run build` | **Passed** — 2,663 modules transformed into `Frontend/dist` |
+| Docker Compose config | `docker compose config --quiet` | **Passed** — exit code 0 |
 
 ---
 
-## 👤 Author & Links
+## Deployment
 
-<table>
-<tr>
-<td width="50%" valign="top">
+### Option 1: Docker Compose (Recommended for Self-Hosted / VM Deployment)
+Requires Docker Compose 2.24+ (for `required: false` on `env_file`).
 
-### 🔗 Connect
+1. Configure `backend/.env` with a `MONGO_URL` reachable from inside the backend container (note: `127.0.0.1` inside a container refers to the container itself; use MongoDB Atlas or a host-reachable replica set) and set `JWT_SECRET` and `FRONTEND_ORIGIN`.
+2. Build and start the stack:
+   ```powershell
+   docker compose up --build
+   ```
+3. Nginx serves the production React build on port `80` and proxies `/myapi/api/...` to `backend:3000/api/...`, waiting for `GET /health` to pass before routing traffic.
 
-[![GitHub](https://img.shields.io/badge/GitHub-yash--shende99-181717?style=flat-square&logo=github)](https://github.com/yash-shende99)
-
-**Repository**
-[ShopManager — Smart Inventory Management App](https://github.com/yash-shende99/ShopManager-Smart-Inventory-Management-App)
-
-**Live Demo**
-[smart-inventory-management-system-frontend.vercel.app](https://smart-inventory-management-system-frontend.vercel.app/)
-
-</td>
-<td width="50%" valign="top">
-
-### 🧱 Stack at a Glance
-
-```
-  ⚛️  React 18 · Vite 6 · Tailwind 3
-      Ant Design · Framer Motion
-
-  ⚙️  Node 18/20 · Express 5 · Mongoose 8
-      JWT · bcrypt · Joi · Multer
-
-  🗄️  MongoDB · Cloudinary · Nodemailer
-      QRScanner · jsPDF · MongoDB Charts
-
-  🐳  Docker · Nginx · Vercel
-```
-
-</td>
-</tr>
-</table>
+### Option 2: Vercel (Frontend + Serverless Backend)
+- The repository includes `backend/vercel.json` for Vercel Node deployment and Vite static output (`Frontend/dist`) for frontend hosting.
+- Configure `VITE_API_URL` in the frontend deployment and `MONGO_URL` (MongoDB Atlas replica set), `JWT_SECRET`, and `FRONTEND_ORIGIN` in the backend deployment.
 
 ---
 
-<div align="center">
+## Known Limitations & Future Roadmap
 
-```
-╭──────────────────────────────────────────────────────────────────╮
-│                                                                  │
-│                    *  Thank you for visiting  *                  │
-│                                                                  │
-│                   S H O P M A N A G E R                          │
-│                                                                  │
-│          POS · Inventory · Khata · Supplier · Analytics          │
-│                                                                  │
-│                     ╭──────────────────────╮                     │
-│                     │   BUILT FOR RETAIL   │                     │
-│                     ╰──────────────────────╯                     │
-│                                                                  │
-╰──────────────────────────────────────────────────────────────────╯
-```
+### Known Limitations
+- **Payment Retry Idempotency:** `PUT /api/bill/update/:billId` prevents overpayments atomically, but does not yet accept an `Idempotency-Key` header; callers should inspect bill history before retrying requests with uncertain network outcomes.
+- **Legacy Frontend Dependencies:** `Frontend/package.json` retains some unused server-side packages from the original repository setup (`express`, `mongoose`, `bcrypt`, `twilio`) and produces non-blocking Vite build warnings for bundle size (>500 kB chunk), outdated `caniuse-lite`, and BSON's externalized `crypto` import.
+- **Unexercised External Services in CI:** Live Gmail SMTP delivery, Cloudinary uploads, full Docker image builds, and end-to-end browser UI clicks were not executed in the automated suite.
+- **Hosted Demo Sync:** The existing Vercel demo link still serves the pre-assessment `main` branch until the assessment branch is merged and redeployed.
 
-<sub>
+### Future Roadmap
+- Add idempotency keys for payment mutations and rate limiting on authentication endpoints.
+- Split large frontend chunks with route-level `React.lazy` imports and prune unused packages from `Frontend/package.json`.
+- Add Playwright/Cypress end-to-end tests covering the full UI checkout and customer ledger flow.
+- Expand supplier ledger numeric schema types (migrating `Supplier.totalPayment` / `depositAmount` from strings to numbers).
 
-**SHOPMANAGER** · *The shopkeeper's operating system.*
+---
 
-*Replace the notebook. Keep the trust.*
+## AI Development Experience with Code0
 
-</sub>
+Assessment-specific engineering improvements were developed using the **Code0 VS Code extension (powered by OpenAI Codex)** on branch `code0/c-users-yash-code0-plans-shopmanager-frigga-assessment` (work item `6b27d39d9fdaa47ee653515f`), followed by an independent final review, MongoDB integration test execution, and documentation polish assisted by **Antigravity**.
 
-</div>
-
-<!-- ═══════════════════════════════════════════════════════════════════════════
-     END OF README
-     ═══════════════════════════════════════════════════════════════════════════ -->
+Key takeaways from using Code0 during the assessment:
+- **Rapid defect discovery & architectural separation:** Code0 helped trace cross-cutting auth, pricing, and concurrency bugs across controllers and cleanly decoupled `backend/app.js` from `backend/server.js` for testability.
+- **Disciplined verification over assumptions:** When Code0's sandbox hit an `EACCES` network block downloading MongoDB for integration tests, it separated `test:unit` and `test:integration` rather than faking database coverage, and documented the exact gap. During final review in an environment with network access, those 3 MongoDB replica-set integration tests passed on the first run.
+- **Clear attribution & human oversight:** All Code0 task evidence, commands, and remaining manual checks are preserved transparently in [docs/CODE0_DEVELOPMENT_LOG.md](docs/CODE0_DEVELOPMENT_LOG.md).
