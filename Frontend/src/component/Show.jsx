@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import { useState } from "react";
 
 const Show = ({ bills }) => {
@@ -42,6 +43,8 @@ const Show = ({ bills }) => {
     </div>
   );
 };
+
+Show.propTypes = { bills: PropTypes.array.isRequired };
 
 export default Show;
 

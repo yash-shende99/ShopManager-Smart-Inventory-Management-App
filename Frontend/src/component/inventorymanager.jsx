@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import axios from 'axios';
 import { handleError, handleSuccess } from '../utils';
 import { ToastContainer } from 'react-toastify';
-import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiCheck, FiPrinter, FiDownload, FiBox } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiX, FiPrinter, FiDownload, FiBox } from 'react-icons/fi';
 import 'react-toastify/dist/ReactToastify.css';
 import { useContext } from 'react';
 import { StoreContext } from '../Context/StoreContext';
@@ -36,11 +36,7 @@ function InventoryManager() {
     const [productToUpdate, setProductToUpdate] = useState(null);
     const [showAddForm, setShowAddForm] = useState(false);
 
-    useEffect(() => {
-        fetchProducts();
-    }, []);
-
-    const fetchProducts = () => {
+    const fetchProducts = useCallback(() => {
         const url = backend_url + '/api/inventory/list';
         const headers = {
             headers: {
@@ -49,8 +45,14 @@ function InventoryManager() {
         };
         axios.get(url, headers)
             .then(response => setProducts(response.data))
-            .catch(error => handleError('Error fetching products'));
-    };
+            .catch(() => handleError('Error fetching products'));
+    }, [backend_url, token]);
+
+    useEffect(() => {
+        fetchProducts();
+    }, [fetchProducts]);
+
+
 
     const getCurrentDate = () => new Date().toLocaleDateString();
 
@@ -168,9 +170,6 @@ function InventoryManager() {
         return `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${getQRCodeData(product)}`;
     };
 
-    const handleScanQR = () => {
-        setShowScanModal(true);
-    };
 
     const handleScannedId = (e) => {
         e.preventDefault();

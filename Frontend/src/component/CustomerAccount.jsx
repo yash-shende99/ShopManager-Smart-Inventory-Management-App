@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { handleSuccess, handleError } from '../utils';
@@ -23,7 +23,7 @@ const CustomerAccount = () => {
 
     useEffect(() => {
         fetchCustomers();
-    }, []);
+    }, [fetchCustomers]);
 
     // Filter customers based on search term
     useEffect(() => {

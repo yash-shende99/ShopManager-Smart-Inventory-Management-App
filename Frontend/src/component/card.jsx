@@ -1,5 +1,5 @@
+import PropTypes from 'prop-types';
 import { useNavigate } from "react-router-dom";
-import React from 'react';
 
 const Card = (props) => {
   const navigate = useNavigate();
@@ -109,5 +109,7 @@ import {
   FiTruck, 
   FiGrid 
 } from 'react-icons/fi';
+
+Card.propTypes = { title: PropTypes.string.isRequired, image: PropTypes.string, description: PropTypes.string };
 
 export default Card;

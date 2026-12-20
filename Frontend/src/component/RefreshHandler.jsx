@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import PropTypes from 'prop-types';
+import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const RefreshHandler = ({ setisAutheticate }) => {
@@ -29,6 +30,8 @@ const RefreshHandler = ({ setisAutheticate }) => {
 
   return null;
 };
+
+RefreshHandler.propTypes = { setisAutheticate: PropTypes.func.isRequired };
 
 export default RefreshHandler;
 

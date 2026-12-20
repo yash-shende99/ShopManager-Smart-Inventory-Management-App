@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import axios from 'axios';
 import { useContext } from 'react';
 import { StoreContext } from '../Context/StoreContext';
@@ -18,10 +18,13 @@ const SupplierForm = () => {
     image: null
   });
 
- 
+
 
   // Fetch all suppliers
-  const fetchSuppliers = async () => {
+
+
+  // Initial data load
+  const fetchSuppliers = useCallback(async () => {
     try {
       const response = await axios.get(backend_url+'/api/supplier/suppliers', {
         headers: {
@@ -34,12 +37,11 @@ const SupplierForm = () => {
       alert('Failed to fetch suppliers');
       console.error('Fetch error:', error);
     }
-  };
+  }, [backend_url, token]);
 
-  // Initial data load
   useEffect(() => {
     fetchSuppliers();
-  }, []);
+  }, [fetchSuppliers]);
 
   // Filter suppliers based on search term
   useEffect(() => {
@@ -74,7 +76,7 @@ const SupplierForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       const data = new FormData();
       data.append('supplierName', formData.supplierName);

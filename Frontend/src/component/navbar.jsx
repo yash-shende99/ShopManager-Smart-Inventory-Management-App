@@ -1,8 +1,11 @@
+import PropTypes from 'prop-types';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FiHome, FiFileText, FiPackage, FiUsers, FiUser, FiPieChart, FiLogOut } from 'react-icons/fi';
-import { useState } from 'react';
+import { useState, useContext } from 'react';
+import { StoreContext } from '../Context/StoreContext';
 
 const Navbar = ({ isAuthenticated, setIsAuthenticated }) => {
+  const { setToken } = useContext(StoreContext);
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -10,6 +13,7 @@ const Navbar = ({ isAuthenticated, setIsAuthenticated }) => {
   const handleLogout = () => {
     // Remove token from localStorage
     localStorage.removeItem('token');
+    setToken(null);
     // Update authentication state
     setIsAuthenticated(false);
     // Close mobile menu if open
@@ -37,6 +41,8 @@ const Navbar = ({ isAuthenticated, setIsAuthenticated }) => {
       </button>
     );
   };
+
+  NavLink.propTypes = { to: PropTypes.string.isRequired, icon: PropTypes.node, text: PropTypes.string.isRequired };
 
   return (
     <nav className="bg-white shadow-lg sticky top-0 z-50">
@@ -137,5 +143,7 @@ const Navbar = ({ isAuthenticated, setIsAuthenticated }) => {
     </nav>
   );
 };
+
+Navbar.propTypes = { isAuthenticated: PropTypes.bool.isRequired, setIsAuthenticated: PropTypes.func.isRequired };
 
 export default Navbar;

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import PropTypes from 'prop-types';
+import { useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Signup from "./component/signup";
 import Login from "./component/login";
@@ -17,7 +18,6 @@ import CustomerAccount from "./component/CustomerAccount";
 import CustomerHistory from "./component/CustomerHistory";
 import SupplierData from "./component/SupplierData";
 import Navbar from "./component/navbar";
-import Footer from "./component/footer"; // Import the Footer component
 import Notes from "./component/Notes";
 
 function App() {
@@ -27,6 +27,8 @@ function App() {
   const PrivateRoute = ({ element }) => {
     return isAuthenticated ? element : <Navigate to="/login" />;
   };
+
+  PrivateRoute.propTypes = { element: PropTypes.element.isRequired };
 
   return (
     <div className="min-h-screen flex flex-col">

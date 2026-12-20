@@ -1,4 +1,3 @@
-import { React } from 'react';
 import Card from "./card";
 import Footer from "./footer";
 import { ToastContainer } from 'react-toastify';
@@ -7,7 +6,6 @@ import {
   FiDollarSign, 
   FiPackage, 
   FiUsers, 
-  FiPieChart,
   FiShoppingBag,
   FiFileText,
   FiClock,
@@ -39,7 +37,7 @@ const Dashboard = () => {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div className="bg-white rounded-xl shadow-sm p-6 w-full md:w-auto flex-1">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-800 mb-1">Good Morning, Admin!</h1>
-            <p className="text-gray-600">Here's what's happening with your store today</p>
+            <p className="text-gray-600">Here&apos;s what&apos;s happening with your store today</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm p-4 flex items-center justify-center w-full md:w-auto">
             <div className="text-center">

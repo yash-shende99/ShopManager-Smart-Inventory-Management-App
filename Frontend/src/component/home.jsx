@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from 'react';
+import { useCallback, useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { handleError } from '../utils';
 import axios from 'axios';  // Make sure axios is imported
@@ -9,12 +9,8 @@ const Home = () => {
   const [userinfo, setuserinfo] = useState("");
   const [product, setproduct] = useState([]);
   const navigate = useNavigate();
-   
-  useEffect(() => {
-     setuserinfo(localStorage.getItem("loggedInUser"));
-  }, []);
-    
-  const fetchdata = async () => {
+
+  const fetchdata = useCallback(async () => {
     const url = backend_url+"/api/";  // Correct URL
     const headers = {
       headers: {
@@ -28,18 +24,24 @@ const Home = () => {
     } catch (error) {
       handleError(error);  // Handle error properly
     }
-  };
-  
+  }, [backend_url]);
+
+  useEffect(() => {
+     setuserinfo(localStorage.getItem("loggedInUser"));
+  }, []);
+
+
+
   useEffect(() => {
     fetchdata();
-  }, []);
-  
+  }, [fetchdata]);
+
   const handleclick = () => {
     localStorage.removeItem("loggedInUser");
     localStorage.removeItem("token");
     navigate("/login");
   };
-   
+
   return (
     <div>
       <h1>{userinfo}</h1>

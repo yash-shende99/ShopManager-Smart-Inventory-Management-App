@@ -37,7 +37,7 @@ const ProductList = () => {
     };
 
     fetchProducts();
-  }, []);
+  }, [backend_url, token]);
 
   const filteredProducts = products.filter(product => {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -80,7 +80,7 @@ const ProductList = () => {
           className="text-center mb-10"
         >
           <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
-            {loggedInUser}'s Product Inventory
+            {loggedInUser}&apos;s Product Inventory
           </h1>
           <p className="text-gray-600 max-w-2xl mx-auto">
             Manage and track all your products in one place

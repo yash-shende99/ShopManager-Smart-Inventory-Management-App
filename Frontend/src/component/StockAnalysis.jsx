@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ChartsEmbedSDK from '@mongodb-js/charts-embed-dom';
 
 // Separated chart configurations by category
@@ -287,7 +287,7 @@ const StockAnalysis = () => {
         </div>
       </div>
       
-      <style jsx global>{`
+      <style>{`
         @keyframes slideInLeft {
           from { transform: translateX(-50px); opacity: 0; }
           to { transform: translateX(0); opacity: 1; }

@@ -9,7 +9,7 @@ import { StoreContext } from '../Context/StoreContext';
 
 
 const Login = () => {
-  const {backend_url,token,setToken} = useContext(StoreContext);
+  const {backend_url,setToken} = useContext(StoreContext);
   const [loginInfo, setLoginInfo] = useState({
     email: "",
     password: ""
@@ -129,7 +129,7 @@ const Login = () => {
 
             {/* Signup Link */}
             <div className="text-center text-sm text-gray-600 mt-6">
-              Don't have an account?{' '}
+              Don&apos;t have an account?{' '}
               <Link
                 to="/signup"
                 className="text-blue-600 hover:text-blue-800 font-medium hover:underline transition flex items-center justify-center"

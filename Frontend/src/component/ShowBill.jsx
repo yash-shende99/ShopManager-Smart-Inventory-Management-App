@@ -1,5 +1,5 @@
+import PropTypes from 'prop-types';
 import { useState, useEffect, useContext } from "react";
-import axios from "axios";
 import { StoreContext } from "../Context/StoreContext";
 import { FiCalendar, FiMenu } from "react-icons/fi";
 import DatePicker from "react-datepicker";
@@ -16,7 +16,7 @@ const ShowBill = () => {
 
   useEffect(() => {
     fetchBill();
-  }, []);
+  }, [fetchBill]);
 
   // Get unique dates with bills for calendar highlighting
   const getDatesWithBills = () => {
@@ -57,7 +57,7 @@ const ShowBill = () => {
     const hasBills = datesWithBills.some(
       d => d.toDateString() === date.toDateString()
     );
-    
+
     return (
       <div className="relative">
         {day}
@@ -220,5 +220,7 @@ const BillCard = ({ bill }) => {
     </div>
   );
 };
+
+BillCard.propTypes = { bill: PropTypes.shape({ customerName: PropTypes.string, date: PropTypes.string, grandTotal: PropTypes.number, items: PropTypes.array }).isRequired };
 
 export default ShowBill;

@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const HomePage = () => {
@@ -64,7 +63,7 @@ const HomePage = () => {
             Revolutionize Your Inventory
           </h1>
           <h2 className="mt-6 text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
-            The most <span className="font-bold text-purple-300">powerful</span>, yet <span className="font-bold text-pink-300">simple</span> inventory management system you'll ever use
+            The most <span className="font-bold text-purple-300">powerful</span>, yet <span className="font-bold text-pink-300">simple</span> inventory management system you&apos;ll ever use
           </h2>
           <div className="mt-10 relative max-w-md mx-auto">
             <input

@@ -10,6 +10,6 @@ export default defineConfig({
     }
   },
   build: {
-    target: 'esnext' // 🔥 Required for production builds
-  }
+    target: 'esnext' // 🔥 Required for production builds
+  }
 });
