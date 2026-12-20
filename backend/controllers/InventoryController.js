@@ -1,100 +1,61 @@
-import Product from "../models/Product.js";
+import Joi from 'joi';
+import Product from '../models/Product.js';
+import { paise } from '../money.js';
 
+const money = Joi.any().custom((value, helpers) => {
+  const cents = paise(value);
+  return cents === null ? helpers.error('any.invalid') : cents / 100;
+});
+const stock = {
+  quantity: Joi.number().integer().min(0).required(),
+  actualPrice: money.required(),
+  sellingPrice: money.required()
+};
+const productSchema = Joi.object({
+  ...stock,
+  name: Joi.string().trim().max(150).required(),
+  category: Joi.string().trim().max(100).required(),
+  supplier: Joi.string().trim().max(150).required(),
+  reorderLevel: Joi.number().integer().min(0).required(),
+  discount: money.empty('').default(0),
+  expirationDate: Joi.date().iso().empty('')
+}).required();
 
-
-export const AddProduct =async(req,res)=>{
-    const email = req.user.email; // Get the authenticated user's email
-
-    console.log(req.body);
-
-    try {
-        const newProduct = new Product({
-            ...req.body,
-            dateAdded: Date.now(),
-            dateUpdated: Date.now(),
-            owner: email, // Assign the owner of the product
-        });
-        await newProduct.save();
-        res.status(201).json(newProduct);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
-
+export const AddProduct = async (req, res) => {
+  const { error, value } = productSchema.validate(req.body, { stripUnknown: true });
+  if (error || value.discount > 100) return res.status(400).json({ message: 'Invalid product details' });
+  res.status(201).json(await Product.create({ ...value, owner: req.user.email }));
 };
 
-
-export const ProductList =async(req,res)=>{
-    const email = req.user.email; // Get the authenticated user's email
-    try {
-        const { search } = req.query;
-        let query = { owner: email }; // Filter products by owner's email
-
-        if (search) {
-            query = {
-                owner: email, // Ensure we are still filtering by owner
-                $or: [
-                    { name: { $regex: search, $options: 'i' } },
-                    { category: { $regex: search, $options: 'i' } },
-                    { supplier: { $regex: search, $options: 'i' } },
-                ],
-            };
-        }
-
-        const products = await Product.find(query);
-        res.status(200).json(products);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+export const ProductList = async (req, res) => {
+  const { search } = req.query;
+  const query = { owner: req.user.email };
+  if (search) {
+    if (typeof search !== 'string' || search.length > 100) {
+      return res.status(400).json({ message: 'Invalid search' });
     }
-
+    const literal = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    query.$or = ['name', 'category', 'supplier'].map(key => ({
+      [key]: { $regex: literal, $options: 'i' }
+    }));
+  }
+  res.json(await Product.find(query));
 };
-
 
 export const DeleteProduct = async (req, res) => {
-    const email = req.user.email; 
-    try {
-        const { id } = req.params;
-        
-
-        const deletedProduct = await Product.findOneAndDelete({ _id: id, owner: email });
-
-        if (!deletedProduct) {
-            return res.status(404).json({ message: 'Product not found or unauthorized' });
-        }
-
-        res.status(200).json({ message: 'Product deleted successfully' });
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
+  const product = await Product.findOneAndDelete({ _id: req.params.id, owner: req.user.email });
+  if (!product) return res.status(404).json({ message: 'Product not found' });
+  res.json({ message: 'Product deleted successfully' });
 };
 
-
-export const UpdateProduct =async(req,res)=>{
-    const email = req.user.email; // Get the authenticated user's email
-    try {
-        const { id } = req.params;
-        const { quantity, actualPrice, sellingPrice } = req.body;
-
-        const product = await Product.findOneAndUpdate(
-            { _id: id, owner: email }, 
-            {
-                quantity: parseInt(quantity),
-                actualPrice: parseFloat(actualPrice),
-                sellingPrice: parseFloat(sellingPrice),
-                dateUpdated: Date.now(),
-            },
-            { new: true }
-        );
-
-        if (!product) {
-            return res.status(404).json({ message: 'Product not found' });
-        }
-
-        res.status(200).json(product);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
-
+export const UpdateProduct = async (req, res) => {
+  const { error, value } = Joi.object(stock).required().validate(req.body, { stripUnknown: true });
+  if (error) return res.status(400).json({ message: 'Invalid stock or price' });
+  const product = await Product.findOneAndUpdate(
+    { _id: req.params.id, owner: req.user.email },
+    { $set: value, $currentDate: { dateUpdated: true } },
+    { new: true, runValidators: true }
+  );
+  if (!product) return res.status(404).json({ message: 'Product not found' });
+  res.json(product);
 };
-// minor update 9857
-
-// minor update 1213

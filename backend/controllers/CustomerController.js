@@ -1,3 +1,4 @@
+import Joi from 'joi';
 import Bill from "../models/Bill.js";
 import Customer from "../models/Customer.js";
 import nodemailer from 'nodemailer';
@@ -14,12 +15,15 @@ const transporter = nodemailer.createTransport({
 const addCustomer = async (req, res) => {
 
     try {
-        const { customerName, phoneNumber, email } = req.body;
+        const { error, value } = Joi.object({
+            customerName: Joi.string().trim().max(150).required(),
+            phoneNumber: Joi.string().trim().pattern(/^[+0-9 ()-]{7,30}$/).required(),
+            email: Joi.string().trim().email().required()
+        }).required().validate(req.body);
+        if (error) return res.status(400).json({ message: 'Invalid customer details' });
+        const { customerName, phoneNumber, email } = value;
         const owner = req.user.email; // Get the authenticated user's email
 
-        if (!customerName || !phoneNumber || !email) {
-            return res.status(400).json({ message: "Please provide all required fields" });
-        }
         const customer = new Customer({
             owner,
             customerName,
@@ -37,7 +41,7 @@ const addCustomer = async (req, res) => {
 
 
     } catch (error) {
-        console.error("Error creating customer:", error); // Log error for debugging
+        res.status(500).json({ message: 'Unable to create customer' });
     }
 }
 
@@ -47,18 +51,18 @@ const showCustomer = async (req, res) => {
         const customerData = await Customer.find({ owner });
         res.status(200).json(customerData);
     } catch (error) {
-        console.error("Error fetching customer data:", error);
-        res.status(500).json({ 
-            message: "Internal Server Error",
-            error: error.message 
-        });
+        res.status(500).json({ message: 'Unable to load customers' });
     }
 }
 
 
 const sendNotificationbyDay = async (req, res) => {
     const owner = req.user.email;
-    const {days}=req.body;
+    const { value: days, error } = Joi.number().integer().min(0).required().validate(req.body?.days);
+    if (error) return res.status(400).json({ message: 'Invalid reminder interval' });
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        return res.status(503).json({ message: 'Email reminders unavailable' });
+    }
 
     try {
         const customerData = await Customer.find({ owner });
@@ -136,6 +140,7 @@ const sendNotificationbyDay = async (req, res) => {
 // Updated email function with overall remaining amount
 const sendNotificationEmail = async (customer, daysDifference, lastBillDate, overallRemainingAmount, bills) => {
     try {
+        const safeName = customer.customerName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: customer.email, // Make sure customer has email field
@@ -145,7 +150,7 @@ const sendNotificationEmail = async (customer, daysDifference, lastBillDate, ove
                     <h2 style="color: #333;">Payment Reminder</h2>
                     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px;">
                         <h3 style="color: #dc3545; margin-top: 0;">Outstanding Payment</h3>
-                        <p><strong>Customer Name:</strong> ${customer.customerName}</p>
+                        <p><strong>Customer Name:</strong> ${safeName}</p>
                         <p><strong>Phone Number:</strong> ${customer.phoneNumber || 'N/A'}</p>
                         <p><strong>Last Purchase Date:</strong> ${new Date(lastBillDate).toLocaleDateString()}</p>
                         <p><strong>Days Since Last Purchase:</strong> <span style="color: #dc3545; font-weight: bold;">${daysDifference} days</span></p>
@@ -168,7 +173,7 @@ const sendNotificationEmail = async (customer, daysDifference, lastBillDate, ove
                         <!-- Personalized Message -->
                         <div style="background-color: #f8d7da; padding: 15px; border-radius: 5px; margin: 15px 0;">
                             <p style="margin: 0; color: #721c24; font-size: 16px;">
-                                Dear <strong>${customer.customerName}</strong>,
+                                Dear <strong>${safeName}</strong>,
                             </p>
                             <p style="margin: 10px 0; color: #721c24;">
                                 Your total outstanding amount is <strong style="color: #dc3545;">Rs. ${overallRemainingAmount}</strong>.
