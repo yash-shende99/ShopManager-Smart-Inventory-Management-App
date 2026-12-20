@@ -11,6 +11,8 @@ const billSchema = new mongoose.Schema({
     deposit: { type: Number, default: 0 },
     customerId: { type: String },
     items: [{
+        productId: mongoose.Schema.Types.ObjectId,
+        discount: Number,
         productName: String,
         quantity: Number,
         price: Number,
