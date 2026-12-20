@@ -59,19 +59,19 @@ ShopManager unifies inventory control, point-of-sale billing, customer ledger tr
 
 ## Application Screenshots
 
-The screenshots below are included from `Frontend/public/` and illustrate the core ShopManager workflows:
+Real UI screenshots captured from the ShopManager application (`docs/screenshots/`):
 
-| Sales Dashboard | Add Product (Inventory Manager) |
+| Landing Page | Shop Owner Dashboard |
 | :---: | :---: |
-| ![Sales Dashboard](Frontend/public/sales.png) | ![Add Product](Frontend/public/addproduct.png) |
+| ![Landing Page](docs/screenshots/homepage.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 
-| Product Catalog & Stock List | Bill Generator |
+| Inventory Management | Product Catalog & Low-Stock Alerts |
 | :---: | :---: |
-| ![Product List](Frontend/public/productlist.png) | ![Bill Generator](Frontend/public/billgen.png) |
+| ![Inventory Management](docs/screenshots/inventory-manager.png) | ![Product Inventory](docs/screenshots/product-list.png) |
 
-| Printable Bill View |
-| :---: |
-| ![Show Bill](Frontend/public/showbill.png) |
+| Bill Generator (POS & QR Scan) | Customer Accounts & Payment Reminders |
+| :---: | :---: |
+| ![Bill Generator](docs/screenshots/bill-generator.png) | ![Customer Accounts](docs/screenshots/customer-accounts.png) |
 
 ---
 
