@@ -1,9 +1,10 @@
 # Stage 1: Build frontend
-FROM node:20-alpine AS frontend-build
+FROM node:22-bookworm AS frontend-build
 WORKDIR /app/frontend
 COPY Frontend/package*.json ./
-RUN npm install
+RUN npm ci
 COPY Frontend/ .
+ENV VITE_API_URL=/myapi
 RUN npm run build
 
 
