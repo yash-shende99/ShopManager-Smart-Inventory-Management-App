@@ -1,7 +1,5 @@
 import Usermodel from "../models/User.js"
 import bcrypt from "bcrypt"
-import dotenv from "dotenv"
-dotenv.config();
 import jwt from "jsonwebtoken"
 
 
@@ -50,24 +48,10 @@ const login = async (req, res) => {
     const user = await Usermodel.findOne({ email });
 
     // If user is not found, send error response
-    if (!user) {
-      return res.status(404).json({
-        message: "User not found",
-        success: false,
-      });
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: 'Invalid email or password', success: false });
     }
 
-    // Compare password with hashed password
-    const isPasswordCorrect = await bcrypt.compare(password, user.password);
-
-    // If password does not match, send error response
-    if (!isPasswordCorrect) {
-      return res.status(404).json({
-        message: "Incorrect password",
-        success: false,
-      });
-    }
-   
     const jwttoken = jwt.sign(
       { email: user.email, _id: user._id }, 
         process.env.JWT_SECRET, 
@@ -87,7 +71,6 @@ const login = async (req, res) => {
     res.status(500).json({
       message: "Server error occurred during login",
       success: false,
-      error: error.message,
     });
   }
 };

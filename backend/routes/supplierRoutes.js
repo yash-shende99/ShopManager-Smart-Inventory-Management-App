@@ -7,7 +7,7 @@ import  {upload}  from "../Middleware/multer.js"
 const router = express.Router()
 
 
-router.post('/supplier-data',upload.single('image'),ensureAuthenticate,addSupplier);
+router.post('/supplier-data',ensureAuthenticate,upload.single('image'),addSupplier);
 router.get('/suppliers',ensureAuthenticate,getSupplier);
 
 export default router;

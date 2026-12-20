@@ -18,7 +18,7 @@ const fileFilter = (req, file, cb) => {
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error("Invalid file type. Only JPEG and PNG are allowed."), false);
+    cb(Object.assign(new Error('Invalid image type'), { status: 400 }), false);
   }
 };
 

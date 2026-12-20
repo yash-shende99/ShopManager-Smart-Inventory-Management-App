@@ -1,5 +1,6 @@
 import Supplier from "../models/supplier.js";
-import path from "path"
+import { unlink } from 'node:fs/promises';
+import { paise } from '../money.js';
 import { uploadOnCloudinary } from "../config/cloudinary.js";
 
 // Correct controller function signature
@@ -7,17 +8,14 @@ const addSupplier = async (req, res) => {  // Make sure to include req and res p
   try {
     const owner = req.user.email
     const { supplierName, totalPayment, depositAmount, date } = req.body;
-    const imageFile = req.file.path;
-
-    
-
-    if (!supplierName || !totalPayment || !date) {
-      return res.status(400).json({  // Now res is defined
-        success: false,
-        message: 'Supplier name, total payment, and date are required fields'
-      });
+    const imageFile = req.file?.path;
+    const total = paise(totalPayment);
+    const paid = paise(depositAmount === '' || depositAmount === undefined ? 0 : depositAmount);
+    if (!imageFile || typeof supplierName !== 'string' || !supplierName.trim() ||
+        !total || paid === null || paid > total || !Number.isFinite(Date.parse(date))) {
+      if (imageFile) await unlink(imageFile);
+      return res.status(400).json({ success: false, message: 'Invalid supplier, receipt or payment' });
     }
-
 
     // Upload image to Cloudinary
     const imageUpload = await uploadOnCloudinary(imageFile);
@@ -27,13 +25,12 @@ const addSupplier = async (req, res) => {  // Make sure to include req and res p
 
     const imageUrl = imageUpload.secure_url;
 
-    console.log("Image URL:", imageUrl); // Log the image URL for debugging
 
     const supplierData = new Supplier({
       owner,
       supplierName: supplierName,
-      totalPayment: parseFloat(totalPayment),
-      depositAmount: parseFloat(depositAmount || 0),
+      totalPayment: total / 100,
+      depositAmount: paid / 100,
       Date: new Date(date),
       imageUrl:imageUrl
     });
@@ -52,7 +49,7 @@ const addSupplier = async (req, res) => {  // Make sure to include req and res p
     console.error('Error adding supplier:', error);
     return res.status(500).json({  // Error response
       success: false,
-      message: error.message || 'Internal server error'
+      message: 'Internal server error'
     });
   }
 };
@@ -74,7 +71,7 @@ const getSupplier = async (req, res) => {
     console.error('Error fetching suppliers:', error);
     return res.status(500).json({
       success: false,
-      message: error.message || 'Failed to fetch suppliers'
+      message: 'Failed to fetch suppliers'
     });
   }
 };

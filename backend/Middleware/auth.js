@@ -1,28 +1,17 @@
-import jwt from "jsonwebtoken"
-import dotenv from "dotenv";
+import jwt from 'jsonwebtoken';
 
-dotenv.config();
-
-const ensureAutheticate=async(req,res,next)=>{
-    const auth =req.header("Authorization")
-
-    if(!auth){
-        return res.status(403).json({
-            message:"unauth0rized, jwt token is undefined"
-        })
+export default function ensureAuthenticate(req, res, next) {
+  const token = req.get('Authorization')?.replace(/^Bearer\s+/i, '');
+  if (!token) return res.status(401).json({ message: 'Authentication required' });
+  if (!process.env.JWT_SECRET) return res.status(503).json({ message: 'Authentication unavailable' });
+  try {
+    const user = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    if (typeof user.email !== 'string' || !user.email.trim()) {
+      return res.status(401).json({ message: 'Invalid token' });
     }
-    try{
-        const decoded=jwt.verify(auth,process.env.JWT_SECRET) //process.env.secret
-        req.user=decoded;
-        next();
-        
-    }
-    catch{
-        return res.status(200).json({
-            message:"unauth0rized, jwt token expired  or wrong"
-        })
-    }
+    req.user = user;
+  } catch {
+    return res.status(401).json({ message: 'Invalid or expired token' });
+  }
+  next();
 }
-
-export default ensureAutheticate;
-// minor update 6442
