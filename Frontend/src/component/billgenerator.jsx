@@ -1,14 +1,19 @@
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import { useCallback, useState, useEffect, useRef, useContext } from 'react';
 import axios from 'axios';
 import { useReactToPrint } from 'react-to-print';
 import jsPDF from 'jspdf';
-import { Camera, X, Plus, Trash2, Printer, Download, Search } from 'lucide-react';
+import { Camera, X, Trash2, Printer, Download, Search } from 'lucide-react';
 import QrScanner from 'qr-scanner';
 import { ToastContainer } from 'react-toastify';
 import { handleSuccess, handleError } from "../utils.js";
 import { StoreContext } from '../Context/StoreContext.jsx';
 import 'react-toastify/dist/ReactToastify.css';
-import { disconnect } from 'mongoose';
+
+function linePaise(item) {
+    const gross = Math.round(item.price * 100) * item.quantity;
+    const basisPoints = Math.round((item.discount ?? 0) * 100);
+    return Math.round(gross * (10000 - basisPoints) / 10000);
+}
 
 function BillGenerator() {
     const { fetchCustomers, customerData, backend_url, token } = useContext(StoreContext);
@@ -17,7 +22,6 @@ function BillGenerator() {
     const [customerName, setCustomerName] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [deposit, setDeposit] = useState('');
-    const [customerId, setCustomerId] = useState('');
     const [showDepositField, setShowDepositField] = useState(false);
     const [bill, setBill] = useState(null);
     const [errors, setErrors] = useState([]);
@@ -32,28 +36,7 @@ function BillGenerator() {
     const videoRef = useRef();
     const qrScannerRef = useRef(null);
 
-    useEffect(() => {
-        fetchCustomers();
-        fetchProducts();
-        return () => {
-            if (qrScannerRef.current) {
-                qrScannerRef.current.stop();
-            }
-        };
-    }, []);
-
-    useEffect(() => {
-        if (selectedCustomer) {
-            const customer = customerData.find(c => c._id === selectedCustomer);
-            if (customer) {
-                setCustomerId(customer._id);
-                setCustomerName(customer.customerName);
-                setPhoneNumber(customer.phoneNumber || '');
-            }
-        }
-    }, [selectedCustomer, customerData]);
-
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         setIsLoading(true);
         try {
             const url = backend_url + '/api/inventory/list';
@@ -64,19 +47,44 @@ function BillGenerator() {
             };
             const response = await axios.get(url, headers);
             setProducts(response.data);
-        } catch (error) {
+        } catch {
             handleError('Error fetching products');
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [backend_url, token]);
+
+    useEffect(() => {
+        fetchCustomers();
+        fetchProducts();
+        return () => {
+            if (qrScannerRef.current) {
+                qrScannerRef.current.stop();
+            }
+        };
+    }, [fetchCustomers, fetchProducts]);
+
+    useEffect(() => {
+        if (selectedCustomer) {
+            const customer = customerData.find(c => c._id === selectedCustomer);
+            if (customer) {
+                setCustomerName(customer.customerName);
+                setPhoneNumber(customer.phoneNumber || '');
+            }
+        }
+    }, [selectedCustomer, customerData]);
+
+
 
     const addItem = (productId, quantity) => {
         const product = products.find(p => p._id === productId);
         if (!product) return;
 
         const existingItemIndex = items.findIndex(item => item.productId === productId);
-        const quantityNum = parseFloat(quantity) || 1;
+        const quantityNum = Number(quantity);
+        if (!Number.isSafeInteger(quantityNum) || quantityNum <= 0) {
+            return handleError('Enter a positive whole quantity');
+        }
 
         if (existingItemIndex !== -1) {
             const updatedItems = [...items];
@@ -146,7 +154,7 @@ function BillGenerator() {
             } else {
                 handleError(`Product with SKU ${scannedSku} not found`);
             }
-        } catch (error) {
+        } catch {
             handleError('Invalid QR code format');
         }
     };
@@ -168,11 +176,6 @@ function BillGenerator() {
             return;
         }
 
-        const grandTotal = items.reduce((acc, item) => {
-            const discountAmount = item.total * (item.discount / 100);
-            return acc + (item.total - discountAmount);
-        }, 0);
-
         if (deposit && parseFloat(deposit) > grandTotal) {
             setErrors(['Deposit amount cannot be greater than grand total']);
             handleError('Deposit amount cannot be greater than grand total');
@@ -193,8 +196,8 @@ function BillGenerator() {
                 customerName,
                 phoneNumber,
                 deposit: deposit || 0,
-                customerId,
-                items
+                customerId: selectedCustomer,
+                items: items.map(({ productId, quantity }) => ({ productId, quantity }))
             }, headers);
 
             setBill(response.data);
@@ -322,10 +325,7 @@ function BillGenerator() {
         product.sku?.toLowerCase().includes(searchQuery.toLowerCase())
     );
        
-    const grandTotal = items.reduce((acc, item) => {
-            const discountAmount = item.total * (item.discount / 100);
-            return acc + (item.total - discountAmount);
-    }, 0);
+    const grandTotal = items.reduce((sum, item) => sum + linePaise(item), 0) / 100;
 
     const balance = grandTotal - (parseFloat(deposit) || 0);
 
@@ -504,7 +504,7 @@ function BillGenerator() {
                                                     {item.discount}%
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    ₹{item.total.toFixed(2) - (item.total.toFixed(2) * item.discount / 100)}
+                                                    ₹{(linePaise(item) / 100).toFixed(2)}
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                                     <button

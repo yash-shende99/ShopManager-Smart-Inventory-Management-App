@@ -5,7 +5,7 @@ import { StoreContext } from '../Context/StoreContext';
 
 const CustomerHistory = () => {
   const { customerId } = useParams();
-  const { fetchBill, bill, updateBill ,backend_url,token} = useContext(StoreContext);
+  const { fetchBill, bill, updateBill} = useContext(StoreContext);
   const [customerBills, setCustomerBills] = useState([]);
   const [customerInfo, setCustomerInfo] = useState(null);
   const [editModal, setEditModal] = useState(false);
@@ -18,19 +18,19 @@ const CustomerHistory = () => {
 
   useEffect(() => {
     fetchBill();
-  }, []);
+  }, [fetchBill]);
 
   useEffect(() => {
     if (bill && bill.length > 0) {
       const customerBills = bill.filter(item => item.customerId === customerId);
       setCustomerBills(customerBills);
-      
+
       if (customerBills.length > 0) {
         setCustomerInfo({
           name: customerBills[0].customerName,
           phone: customerBills[0].phoneNumber
         });
-        
+
         const remaining = customerBills.reduce((sum, bill) => {
           return sum + (bill.grandTotal - (bill.deposit || 0));
         }, 0);
@@ -40,16 +40,16 @@ const CustomerHistory = () => {
   }, [bill, customerId]);
 
   const toggleRow = (billId) => {
-    setExpandedRows(prev => 
-      prev.includes(billId) 
-        ? prev.filter(id => id !== billId) 
+    setExpandedRows(prev =>
+      prev.includes(billId)
+        ? prev.filter(id => id !== billId)
         : [...prev, billId]
     );
   };
 
   const handleEdit = (bill) => {
     setCurrentBill(bill);
-    setDepositAmount(bill.deposit || 0);
+    setDepositAmount('');
     setEditModal(true);
   };
 
@@ -65,10 +65,9 @@ const CustomerHistory = () => {
         deposit: depositAmount
       });
       setEditModal(false);
-      fetchBill();
       alert('Deposit updated successfully!');
     } catch (error) {
-      alert('Failed to update deposit');
+      alert(error.response?.data?.message || 'Failed to update deposit');
       console.error(error);
     }
   };
@@ -93,7 +92,7 @@ const CustomerHistory = () => {
         <div className="bg-white rounded-xl shadow-md p-6 mb-6 border border-gray-100">
           <div className="flex flex-col md:flex-row justify-between gap-4">
             <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-gray-800">{customerInfo.name}'s Purchase History</h1>
+              <h1 className="text-2xl font-bold text-gray-800">{customerInfo.name}&apos;s Purchase History</h1>
               <p className="text-gray-600">Phone: {customerInfo.phone || 'Not provided'}</p>
             </div>
             
@@ -321,9 +320,9 @@ const CustomerHistory = () => {
                 <input
                   type="number"
                   value={depositAmount}
-                  onChange={(e) => setDepositAmount(parseFloat(e.target.value) || 0)}
+                  onChange={(e) => setDepositAmount(e.target.value)}
                   min="0"
-                  max={currentBill?.grandTotal || 0}
+                  max={((currentBill?.grandTotal || 0) - (currentBill?.deposit || 0)).toFixed(2)}
                   step="0.01"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
                 />
