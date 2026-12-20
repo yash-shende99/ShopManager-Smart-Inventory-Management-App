@@ -1,22 +1,12 @@
-import mongoose from "mongoose";
-import dotenv from "dotenv";
+import mongoose from 'mongoose';
 
-dotenv.config();
-
-await mongoose.connect(process.env.MONGO_URL)
-      .then(()=>{
-        console.log('mongodb connected successfully');        
-      })
-      .catch((error)=>{
-        console.log('Error Occured in mongodb Connection',error);
-        
-})
-// minor update 7038
-
-// minor update 4017
-
-// minor update 3811
-
-// minor update 6992
-
-// minor update 1916
+export async function connectDatabase() {
+  if (!process.env.MONGO_URL?.trim() || !process.env.JWT_SECRET?.trim()) {
+    throw new Error('MONGO_URL and JWT_SECRET are required');
+  }
+  try {
+    await mongoose.connect(process.env.MONGO_URL);
+  } catch {
+    throw new Error('MongoDB connection failed');
+  }
+}
